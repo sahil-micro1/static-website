@@ -15,6 +15,10 @@ mkdir -p dist/benchmarks/legal && \
 npx --yes esbuild src/benchmarks/legal/embeds.min.css --minify --outfile=dist/benchmarks/legal/embeds.min.css && \
 rm -rf dist/robotics && \
 cp -R src/robotics dist/robotics && \
+mkdir -p dist/experts && \
+npx --yes esbuild src/experts/career.js --minify --outfile=dist/experts/career.min.js && \
+npx --yes esbuild src/experts/experts.js --minify --outfile=dist/experts/experts.min.js && \
+npx --yes esbuild src/experts/opportunities.js --minify --outfile=dist/experts/opportunities.min.js && \
 git add src ':!src/legal' ':!src/benchmarks/agents' src/legal/cookie.html dist prod push.cli wrangler.jsonc && \
 git add -u && \
 git commit -m "release" && \
@@ -23,7 +27,7 @@ COMMIT=$(git rev-parse --short HEAD) && \
 REPO=$(gh repo view --json nameWithOwner -q .nameWithOwner) && \
 git tag -a "$COMMIT" -m "$COMMIT release" && \
 git push origin "$COMMIT" && \
-gh release create "$COMMIT" dist/main.min.js dist/main.min.css dist/cookie.html prod/*.js prod/*.css dist/robotics/*.html --generate-notes --title "$COMMIT" && \
+gh release create "$COMMIT" dist/main.min.js dist/main.min.css dist/cookie.html prod/*.js prod/*.css dist/robotics/*.html dist/experts/*.min.js --generate-notes --title "$COMMIT" && \
 echo "" && \
 echo "main JS:     https://cdn.jsdelivr.net/gh/${REPO}@${COMMIT}/dist/main.min.js" && \
 echo "main CSS:    https://cdn.jsdelivr.net/gh/${REPO}@${COMMIT}/dist/main.min.css" && \
@@ -46,4 +50,8 @@ echo "  index:     https://cdn.jsdelivr.net/gh/${REPO}@${COMMIT}/dist/robotics/i
 echo "  e1 opus:   https://cdn.jsdelivr.net/gh/${REPO}@${COMMIT}/dist/robotics/trace_tube_stir_claude_opus_5.html" && \
 echo "  e1 sonnet: https://cdn.jsdelivr.net/gh/${REPO}@${COMMIT}/dist/robotics/trace_tube_stir_claude_sonnet_5.html" && \
 echo "  e2 opus:   https://cdn.jsdelivr.net/gh/${REPO}@${COMMIT}/dist/robotics/trace_claude_opus_5.html" && \
-echo "  e2 sonnet: https://cdn.jsdelivr.net/gh/${REPO}@${COMMIT}/dist/robotics/trace_claude_sonnet_5.html"
+echo "  e2 sonnet: https://cdn.jsdelivr.net/gh/${REPO}@${COMMIT}/dist/robotics/trace_claude_sonnet_5.html" && \
+echo "experts:     https://cdn.jsdelivr.net/gh/${REPO}@${COMMIT}/dist/experts/" && \
+echo "  career:    https://cdn.jsdelivr.net/gh/${REPO}@${COMMIT}/dist/experts/career.min.js" && \
+echo "  experts:   https://cdn.jsdelivr.net/gh/${REPO}@${COMMIT}/dist/experts/experts.min.js" && \
+echo "  opps:      https://cdn.jsdelivr.net/gh/${REPO}@${COMMIT}/dist/experts/opportunities.min.js"
