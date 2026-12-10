@@ -70,8 +70,6 @@
   let current;
   let allRolesCount;
   const checkboxes = new Map();
-  const countLabels = new Map();
-  let domainCounts;
   const scrollArea = toolbar.querySelector(".opportunities-filter_scroll");
   const clearDomains = button("Clear", "opportunities-filter_clear", () => {
     if (!selected.size) return;
@@ -95,16 +93,11 @@
     const input = document.createElement("input");
     input.type = "checkbox";
     input.value = slug;
-    const count = document.createElement("span");
-    count.className = "opportunities-filter_count";
-    count.id = "opportunities-domain-count-" + slug;
     input.setAttribute("aria-label", label);
-    input.setAttribute("aria-describedby", count.id);
     const name = document.createElement("span");
     name.className = "opportunities-filter_domain-name";
     name.textContent = label;
-    choice.append(input, name, count);
-    countLabels.set(slug, count);
+    choice.append(input, name);
     options.append(choice);
     checkboxes.set(slug, input);
   }
@@ -158,52 +151,10 @@
     scrollArea.classList.toggle("has-more", options.scrollTop + options.clientHeight < options.scrollHeight - 1);
   }
 
-  function renderDomainCounts() {
-    const counts = domainCounts?.keyword === keyword ? domainCounts.data : null;
-    for (const [slug, node] of countLabels) {
-      const count = counts ? (counts.get(slug) || 0) : null;
-      node.parentElement.classList.toggle("is-empty", count === 0);
-      node.textContent = count === null ? "" : count.toLocaleString();
-    }
-  }
-
-  async function loadDomainCounts() {
-    if (domainCounts?.keyword === keyword && !domainCounts.failed) return;
-    domainCounts?.controller.abort();
-    const request = { keyword, controller: new AbortController() };
-    domainCounts = request;
-    renderDomainCounts();
-    const batchSize = 100;
-
-    try {
-      const first = await requestJobs(1, batchSize, request.keyword, "", request.controller.signal);
-      const total = Number(first.total) || 0;
-      const byDomain = new Map();
-      const tally = jobs => {
-        for (const job of jobs) {
-          if (!domains.has(job.domain_slug)) continue;
-          byDomain.set(job.domain_slug, (byDomain.get(job.domain_slug) || 0) + 1);
-        }
-      };
-      tally(first.data);
-      for (let page = 2; page <= Math.ceil(total / batchSize); page++) {
-        const result = await requestJobs(page, batchSize, request.keyword, "", request.controller.signal);
-        tally(result.data);
-      }
-      if (domainCounts !== request) return;
-      request.data = byDomain;
-      renderDomainCounts();
-    } catch (error) {
-      request.failed = true;
-    }
-  }
-
   dropdown.addEventListener("toggle", () => {
     if (!dropdown.open) return;
     options.scrollTop = 0;
     showScrollHint();
-    renderDomainCounts();
-    loadDomainCounts();
   });
   options.addEventListener("scroll", showScrollHint);
   options.addEventListener("change", event => {
@@ -323,7 +274,6 @@
     };
     current = query;
     renderFilters();
-    if (dropdown.open) loadDomainCounts();
     result.textContent = "Loading roles…";
     list.setAttribute("aria-busy", "true");
     renderLoader();
