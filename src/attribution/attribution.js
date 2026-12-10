@@ -38,6 +38,23 @@ const UTM_KEYS = [
   "utm_term",
 ];
 
+// Reject HTML/attribute breakout characters (" ' < > `) and control chars.
+const PARAM_VALUE_RE = /^[^"'<>`\x00-\x1f\x7f]{1,200}$/;
+
+function cleanParam(v) {
+  return typeof v === "string" && PARAM_VALUE_RE.test(v) ? v : null;
+}
+
+function sanitizeTouch(touch) {
+  if (!touch || typeof touch !== "object") return emptyTouch();
+  for (const k of UTM_KEYS) {
+    touch[k] = cleanParam(touch[k]);
+  }
+  touch.ref = cleanParam(touch.ref);
+  touch.ref_site = cleanParam(touch.ref_site);
+  return touch;
+}
+
 function emptyTouch() {
   return {
     utm_source: null,
@@ -120,13 +137,13 @@ function urlTouchFromLocation(search = location.search) {
   const touch = emptyTouch();
   let has = false;
   for (const k of UTM_KEYS) {
-    const v = params.get(k);
+    const v = cleanParam(params.get(k));
     if (v) {
       touch[k] = v;
       has = true;
     }
   }
-  const ref = params.get("ref");
+  const ref = cleanParam(params.get("ref"));
   if (ref) {
     touch.ref = ref;
     has = true;
@@ -219,22 +236,19 @@ function applyLast(attr, patch) {
 function migrateLegacy(attr) {
   const utm = readJsonCookie("utm_cookie_contact");
   if (utm && typeof utm === "object") {
+    const cleanUtm = {
+      utm_source: cleanParam(utm.utm_source),
+      utm_medium: cleanParam(utm.utm_medium),
+      utm_campaign: cleanParam(utm.utm_campaign),
+      utm_content: cleanParam(utm.utm_content),
+      utm_term: cleanParam(utm.utm_term),
+    };
     if (!hasAnyUtm(attr.last)) {
-      applyLast(attr, {
-        utm_source: utm.utm_source || null,
-        utm_medium: utm.utm_medium || null,
-        utm_campaign: utm.utm_campaign || null,
-        utm_content: utm.utm_content || null,
-        utm_term: utm.utm_term || null,
-      });
+      applyLast(attr, cleanUtm);
     }
     if (firstUtmsEmpty(attr)) {
       setFirstIfEmpty(attr.first, {
-        utm_source: utm.utm_source || null,
-        utm_medium: utm.utm_medium || null,
-        utm_campaign: utm.utm_campaign || null,
-        utm_content: utm.utm_content || null,
-        utm_term: utm.utm_term || null,
+        ...cleanUtm,
         ts: nowTs(),
       });
     }
@@ -247,6 +261,7 @@ function migrateLegacy(attr) {
     } catch {
       /* keep raw */
     }
+    cusRef = cleanParam(cusRef);
     if (cusRef && !isOwnHost(cusRef) && !attr.last.ref_site) {
       attr.last.ref_site = cusRef;
     }
@@ -273,6 +288,7 @@ function migrateLegacy(attr) {
     } catch {
       /* ignore */
     }
+    legacyRef = cleanParam(legacyRef);
     if (legacyRef && !attr.last.ref) attr.last.ref = legacyRef;
     if (legacyRef && !attr.first.ref) attr.first.ref = legacyRef;
   }
@@ -330,7 +346,7 @@ async function captureAttribution(attr) {
   }
 
   // ?ref=
-  const refParam = new URLSearchParams(location.search).get("ref");
+  const refParam = cleanParam(new URLSearchParams(location.search).get("ref"));
   if (refParam) {
     attr.last.ref = refParam;
     if (!attr.first.ref) attr.first.ref = refParam;
@@ -467,7 +483,7 @@ function getTrack() {
 }
 
 function writePortalParams(params) {
-  const paramsStr = decodeURIComponent(new URLSearchParams(params).toString());
+  const paramsStr = new URLSearchParams(params).toString();
   getTrack().portalParams = paramsStr;
   updateInputs(".portal_params", paramsStr);
 }
@@ -629,9 +645,10 @@ async function applyConsent() {
   }
   cookieWritten = true;
 
-  let attr = readJsonCookie(COOKIE_NAME) || emptyAttr();
-  if (!attr.first) attr.first = emptyTouch();
-  if (!attr.last) attr.last = emptyTouch();
+  let attr = readJsonCookie(COOKIE_NAME);
+  if (!attr || typeof attr !== "object" || Array.isArray(attr)) attr = emptyAttr();
+  attr.first = sanitizeTouch(attr.first);
+  attr.last = sanitizeTouch(attr.last);
 
   attr = migrateLegacy(attr);
   attr = await captureAttribution(attr);
