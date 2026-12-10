@@ -387,36 +387,6 @@ const initForm = {
         e.preventDefault();
       });
 
-      const validateEmailAPI = async (email) => {
-        try {
-          const nextButton = allSteps[currentStep].querySelector(
-            "[form-element='next-btn']",
-          );
-
-          nextButton.classList.add("disabled");
-
-          const response = await fetch(
-            `https://api.zerobounce.net/v2/validate?api_key=e23a5efbbbab4b28a4df85ec1e41676d&email=${email}&timeout=3`,
-          );
-
-          if (!response.ok) {
-            console.error(`HTTP error! status: ${response.status}`);
-            nextButton.classList.remove("disabled");
-            return true;
-          }
-
-          const data = await response.json();
-
-          console.log(data.status);
-          nextButton.classList.remove("disabled");
-
-          return !data.status || data.status !== "invalid";
-        } catch (error) {
-          console.error("Error validating email:", error);
-          nextButton.classList.remove("disabled");
-          return true;
-        }
-      };
       const validateEmail = async (email, allowFreeEmails = false) => {
         const isValidFormat = String(email)
           .toLowerCase()
@@ -433,7 +403,7 @@ const initForm = {
           return false;
         }
 
-        return await validateEmailAPI(email);
+        return true;
       };
 
       // init progress bar
