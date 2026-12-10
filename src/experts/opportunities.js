@@ -447,6 +447,9 @@
   initPopover();
   refresh();
 
+  window.addEventListener("load", refreshJobLinks);
+  window.addEventListener("dgEvent", refreshJobLinks);
+
   function createLoaderEl() {
     const wrap = document.createElement("div");
     wrap.className = "jobs_loader-wrap";
@@ -716,8 +719,21 @@
     state.trackingString = finalString;
   }
 
-  function formatLink(href, queryString = state.trackingString) {
+  function refreshJobLinks() {
+    setUTM();
+    if (!state.trackingString || !state.els.wrapper) return;
+    state.els.wrapper.querySelectorAll("a.jobs_item[href]").forEach((anchor) => {
+      const updated = formatLink(anchor.getAttribute("href"), state.trackingString);
+      if (updated) anchor.href = updated;
+    });
+  }
+
+  function formatLink(href, queryString) {
     if (!href) return "";
+    if (!queryString) {
+      if (!state.trackingString) setUTM();
+      queryString = state.trackingString;
+    }
 
     let url;
     try {
