@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data cutoff scenarios, light</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500&display=swap">
+<style>
+  :root {
+    --lcs-bg: #fff;
+    --lcs-sans: Outfit, system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--lcs-bg);
+    color: rgba(18, 18, 18, 0.7);
+    font: 400 16px/1.5 var(--lcs-sans);
+    font-family: var(--lcs-sans);
+    letter-spacing: normal;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    width: 856px;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  figure { margin: 0; }
+
+  .lcs-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+  }
+
+  .lcs-table {
+    width: 848px;
+    margin: 0;
+    border-collapse: collapse;
+    border-spacing: 0;
+    table-layout: fixed;
+    font: 400 14px/1.5 var(--lcs-sans);
+    letter-spacing: normal;
+  }
+
+  .lcs-c-scenario { width: 208px; }
+  .lcs-c-assumptions { width: 360px; }
+  .lcs-c-added { width: 130px; }
+  .lcs-c-result { width: 150px; }
+
+  .lcs-table th,
+  .lcs-table td {
+    padding: 12px 14px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 0;
+    text-align: left;
+    vertical-align: top;
+    font-weight: 400;
+    letter-spacing: normal;
+    white-space: normal;
+    color: rgba(18, 18, 18, 0.7);
+    background: #fff;
+  }
+
+  .lcs-table thead th {
+    background: #ebebef;
+    color: rgba(18, 18, 18, 0.7);
+    font-weight: 400;
+  }
+
+  .lcs-table tbody th,
+  .lcs-table td.lcs-result {
+    font-weight: 500;
+    color: #121212;
+    background: #fff;
+  }
+
+  .lcs-callout {
+    display: block;
+    width: 856px;
+    max-width: 100%;
+    margin: 24px 0 0;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 0;
+  }
+
+  .lcs-callout p {
+    margin: 0;
+    font: 400 18px/1.4 var(--lcs-sans);
+    letter-spacing: normal;
+    color: rgba(18, 18, 18, 0.9);
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <figure>
+      <div class="lcs-scroll">
+        <table class="lcs-table">
+          <colgroup>
+            <col class="lcs-c-scenario">
+            <col class="lcs-c-assumptions">
+            <col class="lcs-c-added">
+            <col class="lcs-c-result">
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Scenario</th>
+              <th scope="col">Key assumptions</th>
+              <th scope="col">Added lead</th>
+              <th scope="col">Resulting lead</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Data cutoff only: fast substitution</th>
+              <td>China redirects its ~$500M/yr to domestic and third-country vendors; 2x RL-yield loss for ~12 months; distillation unchanged.</td>
+              <td>+2 months</td>
+              <td class="lcs-result">~8–9 months</td>
+            </tr>
+            <tr>
+              <th scope="row">Data cutoff only: central</th>
+              <td>3–5x RL-yield loss for 12–18 months while domestic supply scales (Beijing’s own targets are 2027–28); distillation unchanged.</td>
+              <td>+3 to +5</td>
+              <td class="lcs-result">~10–11 months</td>
+            </tr>
+            <tr>
+              <th scope="row">Data cutoff + distillation defenses hold</th>
+              <td>Central case plus a 90–99% industry-wide cut in distilled data (IFP: +1.6 to +3.3 months).</td>
+              <td>+5 to +8</td>
+              <td class="lcs-result">~12–14 months</td>
+            </tr>
+            <tr>
+              <th scope="row">Both shortcuts closed, compounding</th>
+              <td>Lead reverts toward the compute-implied ~13 months; research-direction loss compounds as U.S. vendors move to next-generation environments.</td>
+              <td>+7 to +9</td>
+              <td class="lcs-result">~13–15 months</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+    <aside class="lcs-callout">
+      <p>6.5 months today → ~10 months from a data cutoff alone, and ~12 months or more in combination with the distillation defenses now being deployed.</p>
+    </aside>
+  </div>
+</body>
+</html>

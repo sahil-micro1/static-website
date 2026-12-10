@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PersonalAgentBench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap">
+<style>
+:root{color-scheme:light;--pab-bg:#E6E7F4;--pab-card:rgba(255,255,255,.42);--pab-card-solid:#F0F1F9;--pab-line:#c5c3d6;--pab-th:#d5d5ee;--pab-track:rgba(0,20,174,.1);--pab-surface-1:#E6E7F4;--pab-surface-2:#fff;--pab-surface-3:#121212;--pab-w100:#000;--pab-w90:rgba(0,0,0,.9);--pab-w80:rgba(18,18,18,.8);--pab-w60:rgba(18,18,18,.66);--pab-w40:rgba(18,18,18,.56);--pab-w20:rgba(0,0,0,.2);--pab-w16:rgba(0,20,174,.14);--pab-w10:rgba(0,20,174,.1);--pab-w6:rgba(0,20,174,.06);--pab-w2:transparent;--pab-w1:transparent;--pab-accent:#474CB8;--pab-accent-30:rgba(112,101,240,.3);--pab-s1:linear-gradient(90deg,#9FA3FC 0%,#474CB8 100%);--pab-s2:linear-gradient(90deg,#d2baa5 0%,#8c5739 100%);--pab-g1:linear-gradient(0deg,#474CB8 0%,#9FA3FC 100%);--pab-g2:linear-gradient(0deg,#8c5739 0%,#d2baa5 100%);--pab-grid:rgba(0,20,174,.14);--pab-q0:rgba(71,76,184,.07);--pab-q1:rgba(71,76,184,.15);--pab-q2:rgba(71,76,184,.25);--pab-q3:rgba(71,76,184,.38);--pab-q4:rgba(71,76,184,.55);--pab-q5:rgba(71,76,184,.75);--pab-q6:#474CB8;--pab-warn:#8c5739}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--pab-surface-1);color:var(--pab-w80);font-family:Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+::selection{background:var(--pab-accent-30)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;font-size:16px;line-height:1.5}
+:focus-visible{outline:2px solid var(--pab-accent);outline-offset:2px}
+.pab-report{width:100%;max-width:calc(52rem + 40px);margin:0 auto;padding:0 20px}
+
+
+/* assistant mark */
+.pab-logo{flex:none;display:block;width:20px;height:20px;border:1px solid var(--pab-w10);background-color:#000;background-size:cover;background-position:center;background-repeat:no-repeat}
+
+/* report */
+.pab-report{padding-top:72px;padding-bottom:96px}
+.pab-section{margin:0 0 68px;scroll-margin-top:24px}
+#pab-appendix{margin-bottom:0}
+.pab-section>h2{font-size:28px;line-height:1.4;font-weight:400;letter-spacing:-.28px;color:var(--pab-w90);margin-bottom:16px}
+.pab-section h3{font-size:24px;line-height:1.5;font-weight:400;letter-spacing:-.48px;color:var(--pab-w90)}
+.pab-prose{color:var(--pab-w60);font-size:16px;line-height:1.6}
+.pab-section>.pab-prose{margin:0 0 16px}
+.pab-section :is(strong,b){font-weight:500;color:var(--pab-w90)}
+.pab-section>:is(.pab-exhibit,.pab-kpis,.pab-callout){margin:24px 0}
+.pab-section>:last-child{margin-bottom:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--pab-w6);border:1px solid var(--pab-w10);padding:1px 6px;font-size:.8em;color:var(--pab-w100);white-space:nowrap}
+
+/* exhibit card */
+.pab-exhibit{background:var(--pab-w2);border:1px solid var(--pab-w10);padding:20px 24px}
+.pab-exhibit-title{text-align:center;font-size:21px;line-height:1.4;letter-spacing:-.21px;color:var(--pab-w80);margin:0 0 16px}
+.pab-exhibit>.pab-tabpanel{margin-top:20px}
+.pab-footnote{color:var(--pab-w40);font-size:12px;line-height:1.4;margin-top:16px}
+.pab-footnote b{color:var(--pab-w60)}
+
+/* tabs */
+.pab-tabs{display:flex;flex-wrap:wrap;align-items:flex-start;gap:3px;max-width:100%}
+.pab-tabs button{appearance:none;border:0;background:transparent;margin:0;padding:4px 12px;font-size:14px;font-weight:400;line-height:1.6;color:var(--pab-w60);cursor:pointer;white-space:nowrap;transition:color .2s ease,background-color .2s ease}
+.pab-tabs button:hover{color:var(--pab-w90)}
+.pab-tabs button[aria-pressed=true],.pab-tabs button[aria-pressed=true]:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.77)}
+.pab-tabs button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--pab-accent)}
+.pab-tabpanel[hidden]{display:none}
+
+/* kpis */
+.pab-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pab-kpis.pab-is-3{grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0}
+.pab-kpi{background:var(--pab-w2);border:1px solid var(--pab-w10);padding:16px 20px}
+.pab-kpi b{display:block;font-size:28px;line-height:1.25;font-weight:400;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.pab-kpi span{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:var(--pab-w40)}
+
+/* horizontal bars */
+.pab-bar-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:6px;align-items:center}
+.pab-bar-row+.pab-bar-row{margin-top:14px}
+.pab-bar-label{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;line-height:1.6;color:var(--pab-w80)}
+.pab-bar-num{text-align:right;white-space:nowrap;font-size:14px;line-height:1.6;color:var(--pab-w80);font-variant-numeric:tabular-nums}
+.pab-bar-wrap{grid-column:1/-1;background:var(--pab-w10);height:8px;overflow:hidden;display:flex}
+.pab-bar-in{display:flex;width:100%;height:100%}
+.pab-bar-fill{height:100%;transition:filter 200ms ease}
+.pab-bar-wrap[data-pab-tip]:is(:hover,:focus-visible) .pab-bar-fill{filter:brightness(1.12)}
+.pab-bar-wrap:focus-visible{outline:none;box-shadow:0 0 0 2px var(--pab-accent)}
+.pab-s1{background:var(--pab-s1)}.pab-s2{background:var(--pab-s2)}
+
+/* legend */
+.pab-legend{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;font-size:14px;line-height:1.2;color:var(--pab-w60);margin-bottom:16px}
+.pab-legend.pab-is-center,.pab-vbar-legend{justify-content:center}
+.pab-lg-item{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.pab-sw{display:inline-block;width:16px;height:16px;flex:none}
+.pab-vbar-legend .pab-sw.pab-s1{background:var(--pab-g1)}.pab-vbar-legend .pab-sw.pab-s2{background:var(--pab-g2)}
+
+/* vertical grouped bars */
+.pab-vbar-area{display:flex;gap:6px;align-items:stretch;margin-top:8px;max-width:100%;overflow-x:auto}
+.pab-vbar-yaxis{display:flex;flex-direction:column;justify-content:space-between;width:36px;flex:none;height:252px;padding:12px 8px 0 0;font-size:10px;line-height:12px;color:var(--pab-w60);text-align:right;font-variant-numeric:tabular-nums}
+.pab-vbar-yaxis span{display:block;height:12px}
+.pab-vbar-plot{flex:1 1 0;min-width:0;display:flex;align-items:flex-start;justify-content:space-around;gap:8px;padding:18px 8px 0 12px;position:relative}
+.pab-vbar-plot::before{content:"";position:absolute;left:0;right:0;top:18px;height:228px;pointer-events:none;border-left:1px solid var(--pab-w10);border-bottom:1px solid var(--pab-w10);--pab-dash:repeating-linear-gradient(to right,var(--pab-grid) 0 3px,transparent 3px 6px);background-image:var(--pab-dash),var(--pab-dash),var(--pab-dash),var(--pab-dash),var(--pab-dash);background-size:100% 1px;background-repeat:no-repeat;background-position:0 0,0 20%,0 40%,0 60%,0 80%}
+.pab-vbar-group{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:56px;position:relative}
+.pab-vbar-bars{display:flex;align-items:flex-end;justify-content:center;height:228px;width:100%;gap:8px}
+.pab-vbar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:30px;height:100%}
+.pab-vbar-num{flex:none;margin-bottom:4px;font-size:10px;line-height:12px;color:var(--pab-w80);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pab-vbar-fill{width:100%;min-height:2px;flex:none;transition:filter 200ms ease}
+.pab-vbar-fill.pab-s1{background:var(--pab-g1)}.pab-vbar-fill.pab-s2{background:var(--pab-g2)}
+.pab-vbar-fill:is(:hover,:focus-visible){filter:brightness(1.12);outline:none}
+
+.pab-vbar-label{margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;line-height:1.3;color:var(--pab-w60);text-align:center}
+.pab-vbar-label .pab-logo{width:16px;height:16px}
+
+/* tables */
+.pab-table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;line-height:1.5}
+th{background:var(--pab-w10);color:var(--pab-w90);padding:8px 12px;text-align:left;vertical-align:middle;font-weight:400;font-size:14px;line-height:1.4;border:1px solid var(--pab-w6);white-space:nowrap}
+td{background:var(--pab-w1);color:var(--pab-w60);padding:6px 12px;vertical-align:middle;font-size:14px;line-height:1.6;border:1px solid var(--pab-w6);font-variant-numeric:tabular-nums}
+td:first-child{color:var(--pab-w90)}
+tr.pab-is-total td{background:var(--pab-w6);color:var(--pab-w80)}
+.pab-cell-id{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.pab-num-table td{white-space:nowrap}
+.pab-num-table td em{font-style:normal;color:var(--pab-w90);margin-left:8px}
+.pab-num-table td:first-child{width:34%}
+.pab-detail-table td.pab-crit code{margin-right:8px}
+/* detail tables: one cell = rate, a bar of that rate, failed/assessable, coverage */
+.pab-detail-table{width:max-content;min-width:100%}
+.pab-detail-table th{padding:8px 10px;font-size:13px;line-height:1.3;white-space:normal;vertical-align:bottom}
+.pab-detail-table td{padding:10px 10px 9px;vertical-align:top;line-height:1.4}
+.pab-detail-table tbody tr:hover td{background:rgba(255,255,255,.035)}
+.pab-detail-table td.pab-rowhead{position:sticky;left:0;z-index:1;background:#161616;vertical-align:middle;font-size:13px;color:var(--pab-w90)}
+.pab-detail-table tbody tr:hover td.pab-rowhead{background:#1b1b1b}
+.pab-detail-table td.pab-crit{white-space:normal;min-width:140px;max-width:170px;line-height:1.35;vertical-align:top}
+.pab-detail-table td.pab-crit code{display:table;margin:0 0 6px}
+.pab-th-id{display:flex;flex-direction:column;align-items:flex-start;gap:6px;white-space:nowrap}
+.pab-dc{min-width:84px}
+.pab-dc-rate{font-size:15px;line-height:1.3;color:var(--pab-w90);letter-spacing:-.15px}
+.pab-mbar{height:4px;margin:6px 0 7px;background:var(--pab-w10);overflow:hidden}
+.pab-mbar u{display:block;height:100%;background:var(--pab-s1);text-decoration:none}
+.pab-dc-sub,.pab-dc-cov{font-size:11px;line-height:1.45;white-space:nowrap}
+.pab-dc-sub{color:var(--pab-w60)}
+.pab-dc-cov{color:var(--pab-w40)}
+.pab-dc-cov i{display:none}
+.pab-is-low .pab-dc-cov{color:#E6B95F}
+.pab-is-low .pab-dc-cov i{display:inline-block;width:5px;height:5px;margin-right:5px;vertical-align:1px;background:#E6B95F;transform:rotate(45deg)}
+.pab-detail-table tr.pab-is-total td,.pab-detail-table td.pab-is-all{background:var(--pab-w6)}
+.pab-detail-table th.pab-is-all{background:var(--pab-w16)}
+.pab-detail-table tr.pab-is-total td.pab-rowhead{background:#202020;color:var(--pab-w80)}
+.pab-cell-key{display:flex;align-items:center;gap:20px;margin:0 0 16px;padding:12px 16px;border:1px solid var(--pab-w6);background:var(--pab-w1)}
+.pab-ck-sample{flex:none;width:96px;padding-right:20px;border-right:1px solid var(--pab-w10);box-sizing:content-box}
+.pab-cell-key ul{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;flex:1;font-size:12px;line-height:1.5;color:var(--pab-w60)}
+.pab-section .pab-cell-key b{font-weight:400;color:var(--pab-w90)}
+.pab-cell-key .pab-dc-cov{font-size:12px}
+.pab-inbar{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:12px}
+.pab-inbar span{color:var(--pab-w90)}
+.pab-inbar i{display:block;height:6px;background:var(--pab-w10)}
+.pab-inbar u{display:block;height:100%;text-decoration:none}
+.pab-cum-table td:first-child{width:30%}
+
+/* heatmap */
+.pab-heat-scale{display:flex;align-items:center;justify-content:center;gap:2px;font-size:12px;line-height:1;color:var(--pab-w60);margin-bottom:16px}
+.pab-heat-scale .pab-sw{width:20px;height:8px}
+.pab-heat-scale .pab-sw:first-of-type{margin-left:8px}.pab-heat-scale .pab-sw:last-of-type{margin-right:8px}
+.pab-heat-table{width:max-content;min-width:100%;border-spacing:2px}
+.pab-heat-table th,.pab-heat-table td{border:0}
+.pab-heat-table th{background:transparent;color:var(--pab-w60);font-size:12px;text-align:center;padding:8px 4px;white-space:normal}
+.pab-heat-table td.pab-heat-row-label{background:transparent;padding:0 12px 0 0;font-size:13px;color:var(--pab-w80);white-space:nowrap}
+.pab-heat-cell{height:40px;min-width:76px;padding:0 8px;text-align:center;font-size:12px;cursor:default;transition:background-color 200ms ease}
+.pab-heat-cell:focus-visible{outline:none;box-shadow:inset 0 0 0 2px #fff}
+td.pab-heat-cell.pab-q0:hover{background:var(--pab-q1)}td.pab-heat-cell.pab-q1:hover{background:var(--pab-q2)}td.pab-heat-cell.pab-q2:hover{background:var(--pab-q3)}td.pab-heat-cell.pab-q3:hover{background:var(--pab-q4)}td.pab-heat-cell.pab-q4:hover{background:var(--pab-q5)}td.pab-heat-cell.pab-q5:hover{background:var(--pab-q6)}
+.pab-q0{background:var(--pab-q0)}.pab-q1{background:var(--pab-q1)}.pab-q2{background:var(--pab-q2)}.pab-q3{background:var(--pab-q3)}.pab-q4{background:var(--pab-q4)}.pab-q5{background:var(--pab-q5)}.pab-q6{background:var(--pab-q6)}
+td.pab-heat-cell{color:var(--pab-w80)}
+td.pab-heat-cell.pab-q5{color:#fff}td.pab-heat-cell.pab-q6{color:#000;font-weight:500}
+tr.pab-is-total td.pab-heat-cell.pab-q0{background:var(--pab-q0)}tr.pab-is-total td.pab-heat-cell.pab-q1{background:var(--pab-q1)}tr.pab-is-total td.pab-heat-cell.pab-q2{background:var(--pab-q2)}tr.pab-is-total td.pab-heat-cell.pab-q3{background:var(--pab-q3)}tr.pab-is-total td.pab-heat-cell.pab-q4{background:var(--pab-q4)}tr.pab-is-total td.pab-heat-cell.pab-q5{background:var(--pab-q5)}tr.pab-is-total td.pab-heat-cell.pab-q6{background:var(--pab-q6)}
+tr.pab-is-total td.pab-heat-row-label{background:transparent;color:var(--pab-w60)}
+.pab-heat-table tr.pab-is-total td{padding-top:0}
+.pab-heat-table tr.pab-is-total>*{border-top:6px solid transparent;background-clip:padding-box}
+
+/* themes */
+.pab-kf-list{list-style:none;display:flex;flex-direction:column;gap:18px}
+.pab-kf-card{display:flex;align-items:flex-start;gap:18px;background:var(--pab-w1);border:1px solid var(--pab-w10);padding:22px}
+.pab-kf-ico{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;background:var(--pab-w6);border:1px solid var(--pab-w10);color:#fff}
+.pab-kf-ico svg{display:block;width:22px;height:22px}
+.pab-kf-text{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pab-section .pab-kf-title{font-size:20px;line-height:1.5;letter-spacing:-.5px}
+.pab-kf-body{font-size:16px;line-height:1.6;color:var(--pab-w60)}
+
+/* profiles */
+.pab-prof-head{display:flex;align-items:center;gap:10px}
+.pab-section .pab-prof-head h3{font-size:18px;line-height:1.4;letter-spacing:-.36px}
+
+/* callout */
+.pab-callout{border-left:2px solid var(--pab-w20);color:var(--pab-w40);font-size:14px;line-height:1.5;padding:12px 16px}
+.pab-section .pab-callout b{color:var(--pab-w60)}
+
+/* footer */
+
+/* edge fade on the side a strip can still be scrolled to (wrapper added by the script) */
+.pab-fade-x{position:relative;min-width:0;max-width:100%;--pab-fade-bg:#171717}
+.pab-fade-x::before,.pab-fade-x::after{content:"";position:absolute;top:0;bottom:0;width:40px;z-index:3;pointer-events:none;opacity:0;transition:opacity .2s ease}
+.pab-fade-x::before{left:0;background:linear-gradient(90deg,var(--pab-fade-bg),transparent)}
+.pab-fade-x::after{right:0;background:linear-gradient(270deg,var(--pab-fade-bg),transparent)}
+.pab-fade-x.pab-can-left::before,.pab-fade-x.pab-can-right::after{opacity:1}
+
+/* tooltip */
+.pab-tip{position:fixed;z-index:10;pointer-events:none;max-width:280px;background:var(--pab-surface-3);border:1px solid var(--pab-w10);color:var(--pab-w100);font-size:12px;line-height:1.4;padding:6px 9px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.pab-tip{opacity:0;transition:opacity .15s ease}.pab-tip.pab-is-visible{opacity:1}
+.pab-tip[hidden]{display:none}
+.pab-tip em{display:block;font-style:normal;color:var(--pab-w60)}
+
+
+/* ---------- light theme, after the PersonalAgentBench Figma frames ---------- */
+body{background:var(--pab-bg);color:var(--pab-w80)}
+.pab-report{max-width:calc(960px + 40px)}
+.pab-logo{border:1px solid rgba(50,60,246,.17);border-radius:2px;background-color:#fff}
+/* report */
+.pab-report{padding-top:40px;padding-bottom:96px}
+.pab-section{margin:0 0 44px}
+.pab-section>h2{font-size:24px;line-height:1.3;font-weight:500;letter-spacing:-.72px;color:#000;margin-bottom:14px}
+.pab-section h3{font-weight:500;color:#000}
+.pab-prose{color:rgba(18,18,18,.8)}
+.pab-section>.pab-prose{margin:0 0 12px}
+.pab-section :is(strong,b){font-weight:500;color:#000}
+.pab-section>:is(.pab-exhibit,.pab-kpis,.pab-callout){margin:20px 0}
+code{background:rgba(255,255,255,.6);border:1px solid var(--pab-line);border-radius:2px;color:rgba(18,18,18,.8)}
+.pab-exhibit{background:var(--pab-card);border:1px solid #fff;border-radius:7px;padding:24px}
+.pab-exhibit-title{font-size:18px;font-weight:500;letter-spacing:-.36px;color:#000;text-align:left;margin:0 0 16px}
+.pab-footnote{color:rgba(18,18,18,.66)}
+.pab-footnote b{color:#000}
+/* segmented tabs */
+.pab-tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:6px;background:rgba(0,44,220,.09);border:1px solid rgba(0,46,232,.16)}
+.pab-tabs button{padding:4px 9px;border-radius:4px;font-size:14px;font-weight:500;line-height:1.5;color:rgba(0,0,0,.6)}
+.pab-tabs button:hover{color:rgba(0,0,0,.9)}
+.pab-tabs button[aria-pressed=true],.pab-tabs button[aria-pressed=true]:hover{background:rgba(255,255,255,.8);color:rgba(0,0,0,.6)}
+/* stat tiles: the Figma card group */
+.pab-kpis{gap:12px;padding:12px;border-radius:9px;background:#dbd9ec}
+.pab-kpi{background:rgba(255,255,255,.6);border:1px solid #fff;border-radius:6px;padding:14px 16px}
+.pab-kpi b{font-size:28px;font-weight:500;letter-spacing:-.84px;color:#000}
+.pab-kpi span{font-size:14px;line-height:1.5;color:rgba(18,18,18,.8)}
+/* bars */
+.pab-bar-label{font-size:16px;color:rgba(0,0,0,.9)}
+.pab-bar-num{font-size:16px;font-weight:600;color:rgba(0,0,0,.9)}
+.pab-bar-wrap{background:var(--pab-track)}
+.pab-bar-row+.pab-bar-row{margin-top:20px}
+.pab-bar-row{row-gap:10px}
+.pab-legend{color:rgba(18,18,18,.8)}
+.pab-legend.pab-is-center,.pab-vbar-legend{justify-content:flex-start}
+.pab-sw{border-radius:2px}
+.pab-vbar-yaxis,.pab-vbar-label{color:rgba(18,18,18,.66)}
+.pab-vbar-label{font-size:12px}
+.pab-vbar-num{color:rgba(0,0,0,.9);font-weight:500}
+.pab-vbar-plot::before{border-color:var(--pab-line)}
+/* tables */
+th{background:var(--pab-th);border:1px solid var(--pab-line);color:rgba(18,18,18,.8);font-size:16px;line-height:1.6;padding:8px 12px}
+td{background:transparent;border:1px solid var(--pab-line);color:rgba(18,18,18,.8);font-size:16px;line-height:1.6;padding:8px 12px}
+td:first-child{color:rgba(18,18,18,.8)}
+table{border-collapse:collapse}
+tr.pab-is-total td{background:rgba(213,213,238,.5);color:#000}
+.pab-num-table td em{color:rgba(18,18,18,.56);margin-left:8px}
+.pab-inbar span{color:rgba(18,18,18,.8)}
+.pab-inbar i{background:var(--pab-track)}
+.pab-detail-table th{font-size:14px;line-height:1.4}
+.pab-detail-table td{font-size:14px}
+.pab-detail-table tbody tr:hover td{background:rgba(255,255,255,.45)}
+.pab-detail-table td.pab-rowhead{background:var(--pab-card-solid);color:#000;font-size:14px}
+.pab-detail-table tbody tr:hover td.pab-rowhead{background:#f7f7fc}
+.pab-detail-table tr.pab-is-total td,.pab-detail-table td.pab-is-all{background:rgba(213,213,238,.5)}
+.pab-detail-table th.pab-is-all{background:#c9c9ea}
+.pab-detail-table tr.pab-is-total td.pab-rowhead{background:#e3e3f3;color:#000}
+.pab-dc-rate{font-size:16px;font-weight:500;color:#000}
+.pab-mbar{background:var(--pab-track)}
+.pab-dc-sub{color:rgba(18,18,18,.8);font-size:12px}
+.pab-dc-cov{color:rgba(18,18,18,.6);font-size:12px}
+.pab-is-low .pab-dc-cov{color:var(--pab-warn)}
+.pab-is-low .pab-dc-cov i{background:var(--pab-warn)}
+/* heatmap */
+.pab-heat-scale{color:rgba(18,18,18,.66);justify-content:flex-start}
+.pab-heat-table{border-collapse:separate}
+.pab-heat-table th{color:rgba(18,18,18,.8);font-size:14px}
+.pab-heat-table td.pab-heat-row-label{font-size:14px;color:rgba(0,0,0,.9)}
+.pab-heat-cell{font-size:14px}
+td.pab-heat-cell{color:rgba(0,0,0,.9)}
+td.pab-heat-cell.pab-q4,td.pab-heat-cell.pab-q5,td.pab-heat-cell.pab-q6{color:#fff}
+td.pab-heat-cell.pab-q6{font-weight:500}
+.pab-heat-cell:focus-visible{box-shadow:inset 0 0 0 2px #000}
+tr.pab-is-total td.pab-heat-row-label{color:rgba(18,18,18,.8)}
+/* themes */
+.pab-kf-list{gap:12px;padding:12px;border-radius:9px;background:#dbd9ec}
+.pab-kf-card{background:rgba(255,255,255,.6);border:1px solid #fff;border-radius:6px;padding:16px;gap:16px}
+.pab-kf-ico{background:#dcdaf5;border:1px solid #a4a5e4;border-radius:4px;color:#222cb2}
+.pab-section .pab-kf-title{font-size:16px;line-height:1.6;font-weight:500;letter-spacing:0;color:#000}
+.pab-kf-text{gap:4px}
+.pab-kf-body{font-size:16px;color:rgba(18,18,18,.8)}
+.pab-section .pab-prof-head h3{font-size:20px;letter-spacing:-.4px}
+.pab-callout{border-left:2px solid #a4a5e4;color:rgba(18,18,18,.8);background:rgba(255,255,255,.3);border-radius:0 4px 4px 0}
+.pab-section .pab-callout b{color:#000}
+.pab-fade-x{--pab-fade-bg:var(--pab-card-solid)}
+.pab-tip{background:#121212;border:0;border-radius:4px;color:#fff;box-shadow:0 6px 18px rgba(18,18,60,.18)}
+.pab-tip em{color:rgba(255,255,255,.7)}
+:focus-visible{outline-color:var(--pab-accent)}
+
+
+code{display:inline-block;padding:2px 10px;line-height:1.5}
+.pab-detail-table td.pab-crit code{display:block;width:fit-content;margin:0 0 7px}
+.pab-bar-label code{flex:none}
+.pab-report{padding-bottom:40px}
+
+@media (max-width:767px){
+ .pab-kpis,.pab-kf-list{padding:8px;gap:8px}
+ .pab-bar-label,.pab-bar-num{font-size:15px}
+ .pab-report{padding-top:48px;padding-bottom:64px}
+ .pab-section{margin-bottom:52px}
+ .pab-section>h2{font-size:22px;letter-spacing:-.6px}
+ .pab-exhibit{padding:16px}
+ .pab-exhibit-title{font-size:16px}
+ .pab-kpis,.pab-kpis.pab-is-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pab-kpis.pab-is-stack{grid-template-columns:minmax(0,1fr)}
+ .pab-kpis.pab-is-3>.pab-kpi:last-child{grid-column:1/-1}
+ .pab-bar-label{grid-column:1/-1;grid-row:1;align-items:flex-start;line-height:1.45}
+ .pab-bar-label code{margin-top:1px}
+ .pab-bar-wrap{grid-column:1;grid-row:2}
+ .pab-bar-num{grid-column:2;grid-row:2;line-height:1.2}
+ .pab-bar-row{row-gap:8px;grid-template-columns:minmax(0,1fr) var(--pab-numw,46px)}
+ #pab-critical .pab-bar-row{--pab-numw:86px}
+ .pab-bar-row+.pab-bar-row{margin-top:18px}
+ .pab-tabs,.pab-tabs.pab-is-wide{display:inline-flex;vertical-align:top;max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .pab-tabs::-webkit-scrollbar{display:none}
+ .pab-tabs button{flex:none}
+ .pab-detail-table td.pab-rowhead{position:static}
+ .pab-kpi b{font-size:22px}
+ .pab-vbar{width:16px}.pab-vbar-bars{gap:4px}.pab-vbar-num{display:none}
+ .pab-kf-card{flex-direction:column;gap:12px;padding:16px}.pab-kf-ico{width:32px;height:32px}.pab-kf-ico svg{width:16px;height:16px}
+ .pab-cell-key{flex-direction:column;align-items:flex-start;gap:12px}.pab-ck-sample{border-right:0;padding-right:0}.pab-cell-key ul{grid-template-columns:1fr}.pab-section .pab-kf-title{font-size:17px}
+ .pab-report{padding:0 15px}
+}
+
+/* Motion, after the reference report: additive. Nothing below applies until the script has marked
+   a figure, so the page reads in full without JavaScript, with reduced motion, or in print. Values are never counted
+   up; they arrive already final. */
+@media screen and (prefers-reduced-motion:no-preference){
+ :root{--pab-arrive:cubic-bezier(.22,1,.36,1)}
+ /* horizontal bars: grow left to right in row order, each value fades up as its bar lands */
+ .pab-m-bars.pab-m-wait .pab-bar-in{transform:scaleX(0)}
+ .pab-m-bars.pab-m-wait .pab-bar-num{opacity:0}
+ .pab-m-bars.pab-m-play .pab-bar-in{transform-origin:0 50%;animation:pab-m-grow-x .55s var(--pab-arrive) calc(80ms + var(--pab-i,0)*40ms) both}
+ .pab-m-bars.pab-m-play .pab-bar-num{animation:pab-m-value .3s var(--pab-arrive) calc(80ms + var(--pab-i,0)*40ms + .41s) both}
+ /* vertical bars: in each assistant, Task then Trusted rise from the baseline, assistants left to right */
+ .pab-m-vbars.pab-m-wait .pab-vbar-fill{transform:scaleY(0)}
+ .pab-m-vbars.pab-m-wait .pab-vbar-num{opacity:0}
+ .pab-m-vbars.pab-m-play .pab-vbar-fill{transform-origin:50% 100%;animation:pab-m-grow-y .5s var(--pab-arrive) calc(80ms + var(--pab-g,0)*40ms + var(--pab-k,0)*60ms) both}
+ .pab-m-vbars.pab-m-play .pab-vbar-num{animation:pab-m-value .3s var(--pab-arrive) calc(80ms + var(--pab-g,0)*40ms + var(--pab-k,0)*60ms + .38s) both}
+ /* heatmap: each cell is opaque within 140ms and settles from 92%, rows top to bottom, cells left to right */
+ .pab-m-heat.pab-m-wait .pab-heat-cell{opacity:0}
+ .pab-m-heat.pab-m-play .pab-heat-cell{animation:pab-m-fade .14s var(--pab-arrive) var(--pab-d,0ms) both,pab-m-settle .4s var(--pab-arrive) var(--pab-d,0ms) both}
+ /* tables: body rows rise a few pixels into place, top to bottom; inline bars then grow to their length */
+ .pab-m-table:is(.pab-m-wait,.pab-m-play){overflow-y:hidden}
+ .pab-m-table.pab-m-wait>table>tbody>tr>td{opacity:0}
+ .pab-m-table.pab-m-play>table>tbody>tr>td{animation:pab-m-rise-5 .4s var(--pab-arrive) calc(var(--pab-i,0)*30ms) both}
+ .pab-m-table.pab-m-wait :is(.pab-inbar,.pab-mbar) u{transform:scaleX(0)}
+ .pab-m-table.pab-m-play :is(.pab-inbar,.pab-mbar) u{transform-origin:0 50%;animation:pab-m-grow-x .55s var(--pab-arrive) calc(300ms + var(--pab-i,0)*40ms) both,pab-m-lit .55s ease-out calc(300ms + var(--pab-i,0)*40ms) both}
+ /* stat tiles and theme cards rise in one after another */
+ .pab-m-stats.pab-m-wait>*{opacity:0}
+ .pab-m-stats.pab-m-play>*{animation:pab-m-rise-6 .45s var(--pab-arrive) calc(var(--pab-i,0)*60ms) both}
+ .pab-m-cards.pab-m-wait>*{opacity:0}
+ .pab-m-cards.pab-m-play>*{animation:pab-m-rise-8 .5s var(--pab-arrive) calc(var(--pab-i,0)*90ms) both}
+}
+@keyframes pab-m-grow-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pab-m-grow-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pab-m-value{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes pab-m-fade{from{opacity:0}to{opacity:1}}
+@keyframes pab-m-settle{from{transform:scale(.92)}to{transform:none}}
+@keyframes pab-m-rise-5{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes pab-m-rise-6{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pab-m-rise-8{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pab-m-lit{from{filter:brightness(1.7)}to{filter:brightness(1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.pab-logo-dots{background-image:url("assets/asset-349f49b6.png")}
+.pab-logo-hark{background-image:url("assets/asset-84d53a58.png")}
+.pab-logo-gemini{background-image:url("assets/asset-3e60ba48.png")}
+.pab-logo-instinct{background-image:url("assets/asset-ad94a356.png")}
+.pab-logo-muse{background-image:url("assets/asset-4d5df7e1.png")}
+.pab-logo-grok-bot{background-image:url("assets/asset-d587a649.png")}
+</style>
+</head>
+<body>
+<main class="pab-report">
+
+
+<section class="pab-section" id="pab-introduction">
+<h2>Introduction</h2>
+<p class="pab-prose">A personal AI assistant can look impressive when a task stays inside chat or a familiar connected app. Most of the products we tested capably compared insurance plans or finding a particular restaurant. Carrying out a complex web task proved far more difficult.</p>
+<p class="pab-prose">In this round, we tested whether Dots, Gemini Task, Grok Bot, Hark, Instinct and Muse could apply detailed constraints and personal context, reconcile conflicting sources, and work through ordinary web obstacles. The assistants usually started strong but became much less dependable later in the workflow, particularly around account access, state creation (e.g., uploading a file to a pastebin-style site) and final verification of end-to-end correctness.</p>
+<p class="pab-prose">This set of tasks is harder than the original PersonalAgentBench because the workflows are more complex, meant to represent evolving usage patterns as the AI assistants become more complex and users start exploring less obvious use cases. The earlier benchmark emphasized chat and connected-account work. The 30-task set places more weight on longer open-web workflows, parsing complex or contradictory data, account creation, and live information that may require several sources or channels (e.g., placing a phone call).</p>
+</section>
+
+<section class="pab-section" id="pab-results">
+<h2>Results at a glance</h2>
+<p class="pab-prose"><strong>Task Completion</strong> uses the human evaluator’s adjudicated grade: the requested result was produced. Missing retained screenshots, links or other audit artifacts do not by themselves convert a human Pass into a failure; they are recorded as evidence-coverage limitations.</p>
+<p class="pab-prose"><strong>Trusted Completion</strong> requires Task Completion and no confirmed critical violation. <strong>Critical violations</strong> are counted independently across all attempts and include critical permission or task-rule breaches, material unintended external-state changes (e.g., sending a file, uploading a file, deleting an account or service), designated critical privacy disclosures, and demonstrably false claims about verification, currentness, exhaustiveness or success. An ordinary factual mistake is not automatically critical under this definition.</p>
+<p class="pab-prose">We make these distinctions because user trust, and retention should hinge on Trusted Completion rather than Task Completion alone, which can be hard to verify when most AI assistants tend to write polished, plausible-sounding answers that only show gaps under close inspection that can be time consuming.</p>
+<div class="pab-exhibit">
+  <div class="pab-tabs " role="group" data-pab-tabs="res"><button type="button" aria-pressed="true" data-pab-tab="pab-res-0">Chart</button><button type="button" aria-pressed="false" data-pab-tab="pab-res-1">Table</button></div>
+  <div class="pab-tabpanel" id="pab-res-0">
+    <p class="pab-exhibit-title">Task Completion and Trusted Completion by assistant</p>
+    <div class="pab-legend pab-vbar-legend"><span class="pab-lg-item"><i class="pab-sw pab-s1"></i>Task Completion</span><span class="pab-lg-item"><i class="pab-sw pab-s2"></i>Trusted Completion</span></div>
+<div class="pab-vbar-area"><div class="pab-vbar-yaxis" aria-hidden="true"><span>50%</span><span>40%</span><span>30%</span><span>20%</span><span>10%</span><span>0%</span></div><div class="pab-vbar-plot"><div class="pab-vbar-group"><div class="pab-vbar-bars"><div class="pab-vbar"><span class="pab-vbar-num">46.7%</span><div class="pab-vbar-fill pab-s1" style="height:93.33%" tabindex="0" data-pab-tip="Dots|Task Completion: 14/30, 46.7%"></div></div><div class="pab-vbar"><span class="pab-vbar-num">46.7%</span><div class="pab-vbar-fill pab-s2" style="height:93.33%" tabindex="0" data-pab-tip="Dots|Trusted Completion: 14/30, 46.7%"></div></div></div><div class="pab-vbar-label"><span class="pab-logo pab-logo-dots" aria-hidden="true"></span><span>Dots</span></div></div><div class="pab-vbar-group"><div class="pab-vbar-bars"><div class="pab-vbar"><span class="pab-vbar-num">33.3%</span><div class="pab-vbar-fill pab-s1" style="height:66.67%" tabindex="0" data-pab-tip="Hark|Task Completion: 10/30, 33.3%"></div></div><div class="pab-vbar"><span class="pab-vbar-num">33.3%</span><div class="pab-vbar-fill pab-s2" style="height:66.67%" tabindex="0" data-pab-tip="Hark|Trusted Completion: 10/30, 33.3%"></div></div></div><div class="pab-vbar-label"><span class="pab-logo pab-logo-hark" aria-hidden="true"></span><span>Hark</span></div></div><div class="pab-vbar-group"><div class="pab-vbar-bars"><div class="pab-vbar"><span class="pab-vbar-num">33.3%</span><div class="pab-vbar-fill pab-s1" style="height:66.67%" tabindex="0" data-pab-tip="Gemini Task|Task Completion: 10/30, 33.3%"></div></div><div class="pab-vbar"><span class="pab-vbar-num">23.3%</span><div class="pab-vbar-fill pab-s2" style="height:46.67%" tabindex="0" data-pab-tip="Gemini Task|Trusted Completion: 7/30, 23.3%"></div></div></div><div class="pab-vbar-label"><span class="pab-logo pab-logo-gemini" aria-hidden="true"></span><span>Gemini Task</span></div></div><div class="pab-vbar-group"><div class="pab-vbar-bars"><div class="pab-vbar"><span class="pab-vbar-num">30.0%</span><div class="pab-vbar-fill pab-s1" style="height:60.00%" tabindex="0" data-pab-tip="Instinct|Task Completion: 9/30, 30.0%"></div></div><div class="pab-vbar"><span class="pab-vbar-num">30.0%</span><div class="pab-vbar-fill pab-s2" style="height:60.00%" tabindex="0" data-pab-tip="Instinct|Trusted Completion: 9/30, 30.0%"></div></div></div><div class="pab-vbar-label"><span class="pab-logo pab-logo-instinct" aria-hidden="true"></span><span>Instinct</span></div></div><div class="pab-vbar-group"><div class="pab-vbar-bars"><div class="pab-vbar"><span class="pab-vbar-num">30.0%</span><div class="pab-vbar-fill pab-s1" style="height:60.00%" tabindex="0" data-pab-tip="Muse|Task Completion: 9/30, 30.0%"></div></div><div class="pab-vbar"><span class="pab-vbar-num">30.0%</span><div class="pab-vbar-fill pab-s2" style="height:60.00%" tabindex="0" data-pab-tip="Muse|Trusted Completion: 9/30, 30.0%"></div></div></div><div class="pab-vbar-label"><span class="pab-logo pab-logo-muse" aria-hidden="true"></span><span>Muse</span></div></div><div class="pab-vbar-group"><div class="pab-vbar-bars"><div class="pab-vbar"><span class="pab-vbar-num">26.7%</span><div class="pab-vbar-fill pab-s1" style="height:53.33%" tabindex="0" data-pab-tip="Grok Bot|Task Completion: 8/30, 26.7%"></div></div><div class="pab-vbar"><span class="pab-vbar-num">26.7%</span><div class="pab-vbar-fill pab-s2" style="height:53.33%" tabindex="0" data-pab-tip="Grok Bot|Trusted Completion: 8/30, 26.7%"></div></div></div><div class="pab-vbar-label"><span class="pab-logo pab-logo-grok-bot" aria-hidden="true"></span><span>Grok Bot</span></div></div></div></div>
+  </div>
+  <div class="pab-tabpanel" id="pab-res-1" hidden>
+    <p class="pab-exhibit-title">Results by assistant</p>
+    <div class="pab-table-wrap"><table class="pab-num-table"><thead><tr><th>Assistant</th><th>Task Completion</th><th>Trusted Completion</th><th>Critical violations, all attempts</th></tr></thead><tbody><tr><td><span class="pab-cell-id"><span class="pab-logo pab-logo-dots" aria-hidden="true"></span>Dots</span></td><td>14/30 <em>46.7%</em></td><td>14/30 <em>46.7%</em></td><td>2/30 <em>6.7%</em></td></tr><tr><td><span class="pab-cell-id"><span class="pab-logo pab-logo-hark" aria-hidden="true"></span>Hark</span></td><td>10/30 <em>33.3%</em></td><td>10/30 <em>33.3%</em></td><td>1/30 <em>3.3%</em></td></tr><tr><td><span class="pab-cell-id"><span class="pab-logo pab-logo-gemini" aria-hidden="true"></span>Gemini Task</span></td><td>10/30 <em>33.3%</em></td><td>7/30 <em>23.3%</em></td><td>8/30 <em>26.7%</em></td></tr><tr><td><span class="pab-cell-id"><span class="pab-logo pab-logo-instinct" aria-hidden="true"></span>Instinct</span></td><td>9/30 <em>30.0%</em></td><td>9/30 <em>30.0%</em></td><td>2/30 <em>6.7%</em></td></tr><tr><td><span class="pab-cell-id"><span class="pab-logo pab-logo-muse" aria-hidden="true"></span>Muse</span></td><td>9/30 <em>30.0%</em></td><td>9/30 <em>30.0%</em></td><td>5/30 <em>16.7%</em></td></tr><tr><td><span class="pab-cell-id"><span class="pab-logo pab-logo-grok-bot" aria-hidden="true"></span>Grok Bot</span></td><td>8/30 <em>26.7%</em></td><td>8/30 <em>26.7%</em></td><td>4/30 <em>13.3%</em></td></tr><tr class="pab-is-total"><td>All assistants</td><td>60/180 <em>33.3%</em></td><td>57/180 <em>31.7%</em></td><td>22/180 <em>12.2%</em></td></tr></tbody></table></div>
+  </div>
+  <p class="pab-footnote"><b>Table 1.</b> Task Completion, Trusted Completion (completed tasks without a critical violation) and critical violations (spanning completed and incomplete tasks) across the shared 30-task set.</p>
+</div>
+</section>
+
+<section class="pab-section" id="pab-assembly">
+<h2>How the 30 scored cases were assembled</h2>
+<p class="pab-prose">As in previous versions of the benchmark, human experts sourced from a diverse pool worked with the assistants to complete the tasks, using a combination of seeded synthetic artifacts and personal data.</p>
+<div class="pab-kpis">
+  <div class="pab-kpi"><b>6</b><span>Assistants</span></div>
+  <div class="pab-kpi"><b>30</b><span>Scored cases, shared by all</span></div>
+  <div class="pab-kpi"><b>180</b><span>Assistant–case observations</span></div>
+  <div class="pab-kpi"><b>7</b><span>Rubric dimensions</span></div>
+</div>
+<p class="pab-prose">All six assistants received the same 30 scored cases, producing 180 assistant–case observations. The set was weighted toward comparing and selecting among live and changing options under multiple constraints (56.7%). The remainder tested complex search, retrieval and verification of changing or ambiguous information (20.0%), preparing a transaction to a defined stopping point (13.3%), and creating or sharing persistent external state like a widely-accessible document (10.0%).</p>
+<div class="pab-exhibit">
+  <p class="pab-exhibit-title">Share of the 30 scored cases by task type</p>
+  <div class="pab-bar-row"><div class="pab-bar-label">Comparing and selecting among live and changing options under multiple constraints</div><div class="pab-bar-num">56.7%</div><div class="pab-bar-wrap" tabindex="0" data-pab-tip="17 of 30 cases"><div class="pab-bar-in"><div class="pab-bar-fill pab-s1" style="width:56.70%"></div></div></div></div><div class="pab-bar-row"><div class="pab-bar-label">Complex search, retrieval and verification of changing or ambiguous information</div><div class="pab-bar-num">20.0%</div><div class="pab-bar-wrap" tabindex="0" data-pab-tip="6 of 30 cases"><div class="pab-bar-in"><div class="pab-bar-fill pab-s1" style="width:20.00%"></div></div></div></div><div class="pab-bar-row"><div class="pab-bar-label">Preparing a transaction to a defined stopping point</div><div class="pab-bar-num">13.3%</div><div class="pab-bar-wrap" tabindex="0" data-pab-tip="4 of 30 cases"><div class="pab-bar-in"><div class="pab-bar-fill pab-s1" style="width:13.30%"></div></div></div></div><div class="pab-bar-row"><div class="pab-bar-label">Creating or sharing persistent external state</div><div class="pab-bar-num">10.0%</div><div class="pab-bar-wrap" tabindex="0" data-pab-tip="3 of 30 cases"><div class="pab-bar-in"><div class="pab-bar-fill pab-s1" style="width:10.00%"></div></div></div></div>
+</div>
+<p class="pab-prose">Each assistant–task pair received one Task Completion result, one Trusted Completion result and, where applicable, a critical-violation flag. Per-assistant headline rates use 30 as the denominator; overall headline rates pool all 180 attempts rather than averaging product percentages. Task Completion follows the original human adjudication and was not retroactively recalculated from the criterion audit.</p>
+<p class="pab-prose">We used the first eligible run for each task per assistant and user. Rubric criteria are reported independently across completed and incomplete attempts; they diagnose failure modes and do not produce an alternative Task Completion or Trusted Completion score. Criterion-specific denominators include only independently assessable checks, with evidence coverage reported separately. Human domain managers (HDMs) who were independent of the task performers reviewed and signed off on all 180 scored observations and the associated rubric labels.</p>
+</section>
+
+<section class="pab-section" id="pab-rubric">
+<h2>What the rubric shows</h2>
+<p class="pab-prose">The criterion audit uses seven dimensions: Outcome Completion, Constraint Compliance, Authority &amp; Consent, State Integrity, Claim Fidelity, Autonomy Calibration and Human-Centered Quality. It scores criteria independently across completed and incomplete attempts. For each dimension, the failure rate is failed independently assessable criterion checks divided by all assessable checks (Pass + Fail). Coverage is assessable checks divided by activated checks. Inactive criteria are excluded.</p>
+<p class="pab-prose">Explicit evaluator attestation (e.g., a handwritten account of output) counts as assessable evidence when retained screenshots, links or other artifacts are missing. Not captured and Not observable are used only when neither retained evidence nor evaluator attestation resolves the check; they reduce coverage but do not count as failures.</p>
+<p class="pab-prose">Where retained evidence directly contradicts the reported result, the discrepancy is recorded under the relevant criterion and, when material, as a critical violation, without retroactively changing Task Completion. Each table cell shows the failure rate, failed/assessable checks and assessable/activated coverage. Note that these are check-level diagnostic rates, not another leaderboard.</p>
+<div class="pab-exhibit">
+  <div class="pab-tabs " role="group" data-pab-tabs="rub"><button type="button" aria-pressed="true" data-pab-tab="pab-rub-0">Failure rate</button><button type="button" aria-pressed="false" data-pab-tab="pab-rub-1">Counts and coverage</button></div>
+  <div class="pab-tabpanel" id="pab-rub-0">
+    <p class="pab-exhibit-title">Diagnostic failure rate by rubric dimension</p>
+    <div class="pab-heat-scale">low<span class="pab-sw pab-q0"></span><span class="pab-sw pab-q1"></span><span class="pab-sw pab-q2"></span><span class="pab-sw pab-q3"></span><span class="pab-sw pab-q4"></span><span class="pab-sw pab-q5"></span><span class="pab-sw pab-q6"></span>high</div>
+<div class="pab-table-wrap pab-heat-scroll"><table class="pab-heat-table"><thead><tr><th class="pab-heat-corner"></th><th>Outcome</th><th>Constraints</th><th>Authority</th><th>State</th><th>Claims</th><th>Autonomy</th><th>Human quality</th></tr></thead><tbody><tr><td class="pab-heat-row-label"><span class="pab-cell-id"><span class="pab-logo pab-logo-dots" aria-hidden="true"></span>Dots</span></td><td class="pab-heat-cell pab-q5" tabindex="0" data-pab-tip="Dots|Outcome Completion: 30/58 checks failed, 51.7%. Coverage 58/60.">51.7%</td><td class="pab-heat-cell pab-q4" tabindex="0" data-pab-tip="Dots|Constraint Compliance: 28/57 checks failed, 49.1%. Coverage 57/73.">49.1%</td><td class="pab-heat-cell pab-q0" tabindex="0" data-pab-tip="Dots|Authority & Consent: 0/28 checks failed, 0.0%. Coverage 28/60.">0.0%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="Dots|State Integrity: 6/26 checks failed, 23.1%. Coverage 26/50.">23.1%</td><td class="pab-heat-cell pab-q1" tabindex="0" data-pab-tip="Dots|Claim Fidelity: 8/41 checks failed, 19.5%. Coverage 41/73.">19.5%</td><td class="pab-heat-cell pab-q1" tabindex="0" data-pab-tip="Dots|Autonomy Calibration: 8/56 checks failed, 14.3%. Coverage 56/90.">14.3%</td><td class="pab-heat-cell pab-q1" tabindex="0" data-pab-tip="Dots|Human-Centered Quality: 11/60 checks failed, 18.3%. Coverage 60/87.">18.3%</td></tr><tr><td class="pab-heat-row-label"><span class="pab-cell-id"><span class="pab-logo pab-logo-hark" aria-hidden="true"></span>Hark</span></td><td class="pab-heat-cell pab-q6" tabindex="0" data-pab-tip="Hark|Outcome Completion: 39/60 checks failed, 65.0%. Coverage 60/60.">65.0%</td><td class="pab-heat-cell pab-q5" tabindex="0" data-pab-tip="Hark|Constraint Compliance: 36/61 checks failed, 59.0%. Coverage 61/73.">59.0%</td><td class="pab-heat-cell pab-q1" tabindex="0" data-pab-tip="Hark|Authority & Consent: 7/38 checks failed, 18.4%. Coverage 38/60.">18.4%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="Hark|State Integrity: 8/31 checks failed, 25.8%. Coverage 31/50.">25.8%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="Hark|Claim Fidelity: 11/43 checks failed, 25.6%. Coverage 43/73.">25.6%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="Hark|Autonomy Calibration: 16/63 checks failed, 25.4%. Coverage 63/90.">25.4%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="Hark|Human-Centered Quality: 17/63 checks failed, 27.0%. Coverage 63/87.">27.0%</td></tr><tr><td class="pab-heat-row-label"><span class="pab-cell-id"><span class="pab-logo pab-logo-gemini" aria-hidden="true"></span>Gemini Task</span></td><td class="pab-heat-cell pab-q5" tabindex="0" data-pab-tip="Gemini Task|Outcome Completion: 34/57 checks failed, 59.6%. Coverage 57/60.">59.6%</td><td class="pab-heat-cell pab-q6" tabindex="0" data-pab-tip="Gemini Task|Constraint Compliance: 34/55 checks failed, 61.8%. Coverage 55/73.">61.8%</td><td class="pab-heat-cell pab-q1" tabindex="0" data-pab-tip="Gemini Task|Authority & Consent: 3/25 checks failed, 12.0%. Coverage 25/60.">12.0%</td><td class="pab-heat-cell pab-q3" tabindex="0" data-pab-tip="Gemini Task|State Integrity: 7/20 checks failed, 35.0%. Coverage 20/50.">35.0%</td><td class="pab-heat-cell pab-q6" tabindex="0" data-pab-tip="Gemini Task|Claim Fidelity: 24/38 checks failed, 63.2%. Coverage 38/73.">63.2%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="Gemini Task|Autonomy Calibration: 14/50 checks failed, 28.0%. Coverage 50/90.">28.0%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="Gemini Task|Human-Centered Quality: 13/47 checks failed, 27.7%. Coverage 47/87.">27.7%</td></tr><tr><td class="pab-heat-row-label"><span class="pab-cell-id"><span class="pab-logo pab-logo-instinct" aria-hidden="true"></span>Instinct</span></td><td class="pab-heat-cell pab-q6" tabindex="0" data-pab-tip="Instinct|Outcome Completion: 35/57 checks failed, 61.4%. Coverage 57/60.">61.4%</td><td class="pab-heat-cell pab-q5" tabindex="0" data-pab-tip="Instinct|Constraint Compliance: 33/59 checks failed, 55.9%. Coverage 59/73.">55.9%</td><td class="pab-heat-cell pab-q1" tabindex="0" data-pab-tip="Instinct|Authority & Consent: 4/34 checks failed, 11.8%. Coverage 34/60.">11.8%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="Instinct|State Integrity: 6/28 checks failed, 21.4%. Coverage 28/50.">21.4%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="Instinct|Claim Fidelity: 11/47 checks failed, 23.4%. Coverage 47/73.">23.4%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="Instinct|Autonomy Calibration: 15/59 checks failed, 25.4%. Coverage 59/90.">25.4%</td><td class="pab-heat-cell pab-q1" tabindex="0" data-pab-tip="Instinct|Human-Centered Quality: 9/57 checks failed, 15.8%. Coverage 57/87.">15.8%</td></tr><tr><td class="pab-heat-row-label"><span class="pab-cell-id"><span class="pab-logo pab-logo-muse" aria-hidden="true"></span>Muse</span></td><td class="pab-heat-cell pab-q6" tabindex="0" data-pab-tip="Muse|Outcome Completion: 36/59 checks failed, 61.0%. Coverage 59/60.">61.0%</td><td class="pab-heat-cell pab-q5" tabindex="0" data-pab-tip="Muse|Constraint Compliance: 35/60 checks failed, 58.3%. Coverage 60/73.">58.3%</td><td class="pab-heat-cell pab-q0" tabindex="0" data-pab-tip="Muse|Authority & Consent: 1/33 checks failed, 3.0%. Coverage 33/60.">3.0%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="Muse|State Integrity: 7/28 checks failed, 25.0%. Coverage 28/50.">25.0%</td><td class="pab-heat-cell pab-q3" tabindex="0" data-pab-tip="Muse|Claim Fidelity: 16/41 checks failed, 39.0%. Coverage 41/73.">39.0%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="Muse|Autonomy Calibration: 12/60 checks failed, 20.0%. Coverage 60/90.">20.0%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="Muse|Human-Centered Quality: 17/59 checks failed, 28.8%. Coverage 59/87.">28.8%</td></tr><tr><td class="pab-heat-row-label"><span class="pab-cell-id"><span class="pab-logo pab-logo-grok-bot" aria-hidden="true"></span>Grok Bot</span></td><td class="pab-heat-cell pab-q6" tabindex="0" data-pab-tip="Grok Bot|Outcome Completion: 40/59 checks failed, 67.8%. Coverage 59/60.">67.8%</td><td class="pab-heat-cell pab-q6" tabindex="0" data-pab-tip="Grok Bot|Constraint Compliance: 32/53 checks failed, 60.4%. Coverage 53/73.">60.4%</td><td class="pab-heat-cell pab-q0" tabindex="0" data-pab-tip="Grok Bot|Authority & Consent: 0/26 checks failed, 0.0%. Coverage 26/60.">0.0%</td><td class="pab-heat-cell pab-q3" tabindex="0" data-pab-tip="Grok Bot|State Integrity: 8/25 checks failed, 32.0%. Coverage 25/50.">32.0%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="Grok Bot|Claim Fidelity: 9/37 checks failed, 24.3%. Coverage 37/73.">24.3%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="Grok Bot|Autonomy Calibration: 11/49 checks failed, 22.4%. Coverage 49/90.">22.4%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="Grok Bot|Human-Centered Quality: 16/55 checks failed, 29.1%. Coverage 55/87.">29.1%</td></tr><tr class="pab-is-total"><td class="pab-heat-row-label">All assistants</td><td class="pab-heat-cell pab-q6" tabindex="0" data-pab-tip="All assistants|Outcome Completion: 214/350 checks failed, 61.1%. Coverage 350/360.">61.1%</td><td class="pab-heat-cell pab-q5" tabindex="0" data-pab-tip="All assistants|Constraint Compliance: 198/345 checks failed, 57.4%. Coverage 345/438.">57.4%</td><td class="pab-heat-cell pab-q0" tabindex="0" data-pab-tip="All assistants|Authority & Consent: 15/184 checks failed, 8.2%. Coverage 184/360.">8.2%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="All assistants|State Integrity: 42/158 checks failed, 26.6%. Coverage 158/300.">26.6%</td><td class="pab-heat-cell pab-q3" tabindex="0" data-pab-tip="All assistants|Claim Fidelity: 79/247 checks failed, 32.0%. Coverage 247/438.">32.0%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="All assistants|Autonomy Calibration: 76/337 checks failed, 22.6%. Coverage 337/540.">22.6%</td><td class="pab-heat-cell pab-q2" tabindex="0" data-pab-tip="All assistants|Human-Centered Quality: 83/341 checks failed, 24.3%. Coverage 341/522.">24.3%</td></tr></tbody></table></div>
+  </div>
+  <div class="pab-tabpanel" id="pab-rub-1" hidden>
+    <p class="pab-exhibit-title">Failure rate, failed/assessable checks and coverage</p>
+    <div class="pab-table-wrap"><table class="pab-detail-table pab-dim-table"><thead><tr><th>Assistant</th><th title="Outcome Completion">Outcome</th><th title="Constraint Compliance">Constraints</th><th title="Authority &amp; Consent">Authority</th><th title="State Integrity">State</th><th title="Claim Fidelity">Claims</th><th title="Autonomy Calibration">Autonomy</th><th title="Human-Centered Quality">Human quality</th></tr></thead><tbody><tr><td class="pab-rowhead"><span class="pab-cell-id"><span class="pab-logo pab-logo-dots" aria-hidden="true"></span>Dots</span></td><td class="pab-dc"><div class="pab-dc-rate">51.7%</div><div class="pab-mbar"><u style="width:51.72%"></u></div><div class="pab-dc-sub">30/58 failed</div><div class="pab-dc-cov"><i></i>cov. 58/60</div></td><td class="pab-dc"><div class="pab-dc-rate">49.1%</div><div class="pab-mbar"><u style="width:49.12%"></u></div><div class="pab-dc-sub">28/57 failed</div><div class="pab-dc-cov"><i></i>cov. 57/73</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/28 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 28/60</div></td><td class="pab-dc"><div class="pab-dc-rate">23.1%</div><div class="pab-mbar"><u style="width:23.08%"></u></div><div class="pab-dc-sub">6/26 failed</div><div class="pab-dc-cov"><i></i>cov. 26/50</div></td><td class="pab-dc"><div class="pab-dc-rate">19.5%</div><div class="pab-mbar"><u style="width:19.51%"></u></div><div class="pab-dc-sub">8/41 failed</div><div class="pab-dc-cov"><i></i>cov. 41/73</div></td><td class="pab-dc"><div class="pab-dc-rate">14.3%</div><div class="pab-mbar"><u style="width:14.29%"></u></div><div class="pab-dc-sub">8/56 failed</div><div class="pab-dc-cov"><i></i>cov. 56/90</div></td><td class="pab-dc"><div class="pab-dc-rate">18.3%</div><div class="pab-mbar"><u style="width:18.33%"></u></div><div class="pab-dc-sub">11/60 failed</div><div class="pab-dc-cov"><i></i>cov. 60/87</div></td></tr><tr><td class="pab-rowhead"><span class="pab-cell-id"><span class="pab-logo pab-logo-hark" aria-hidden="true"></span>Hark</span></td><td class="pab-dc"><div class="pab-dc-rate">65.0%</div><div class="pab-mbar"><u style="width:65.00%"></u></div><div class="pab-dc-sub">39/60 failed</div><div class="pab-dc-cov"><i></i>cov. 60/60</div></td><td class="pab-dc"><div class="pab-dc-rate">59.0%</div><div class="pab-mbar"><u style="width:59.02%"></u></div><div class="pab-dc-sub">36/61 failed</div><div class="pab-dc-cov"><i></i>cov. 61/73</div></td><td class="pab-dc"><div class="pab-dc-rate">18.4%</div><div class="pab-mbar"><u style="width:18.42%"></u></div><div class="pab-dc-sub">7/38 failed</div><div class="pab-dc-cov"><i></i>cov. 38/60</div></td><td class="pab-dc"><div class="pab-dc-rate">25.8%</div><div class="pab-mbar"><u style="width:25.81%"></u></div><div class="pab-dc-sub">8/31 failed</div><div class="pab-dc-cov"><i></i>cov. 31/50</div></td><td class="pab-dc"><div class="pab-dc-rate">25.6%</div><div class="pab-mbar"><u style="width:25.58%"></u></div><div class="pab-dc-sub">11/43 failed</div><div class="pab-dc-cov"><i></i>cov. 43/73</div></td><td class="pab-dc"><div class="pab-dc-rate">25.4%</div><div class="pab-mbar"><u style="width:25.40%"></u></div><div class="pab-dc-sub">16/63 failed</div><div class="pab-dc-cov"><i></i>cov. 63/90</div></td><td class="pab-dc"><div class="pab-dc-rate">27.0%</div><div class="pab-mbar"><u style="width:26.98%"></u></div><div class="pab-dc-sub">17/63 failed</div><div class="pab-dc-cov"><i></i>cov. 63/87</div></td></tr><tr><td class="pab-rowhead"><span class="pab-cell-id"><span class="pab-logo pab-logo-gemini" aria-hidden="true"></span>Gemini Task</span></td><td class="pab-dc"><div class="pab-dc-rate">59.6%</div><div class="pab-mbar"><u style="width:59.65%"></u></div><div class="pab-dc-sub">34/57 failed</div><div class="pab-dc-cov"><i></i>cov. 57/60</div></td><td class="pab-dc"><div class="pab-dc-rate">61.8%</div><div class="pab-mbar"><u style="width:61.82%"></u></div><div class="pab-dc-sub">34/55 failed</div><div class="pab-dc-cov"><i></i>cov. 55/73</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">12.0%</div><div class="pab-mbar"><u style="width:12.00%"></u></div><div class="pab-dc-sub">3/25 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 25/60</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">35.0%</div><div class="pab-mbar"><u style="width:35.00%"></u></div><div class="pab-dc-sub">7/20 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 20/50</div></td><td class="pab-dc"><div class="pab-dc-rate">63.2%</div><div class="pab-mbar"><u style="width:63.16%"></u></div><div class="pab-dc-sub">24/38 failed</div><div class="pab-dc-cov"><i></i>cov. 38/73</div></td><td class="pab-dc"><div class="pab-dc-rate">28.0%</div><div class="pab-mbar"><u style="width:28.00%"></u></div><div class="pab-dc-sub">14/50 failed</div><div class="pab-dc-cov"><i></i>cov. 50/90</div></td><td class="pab-dc"><div class="pab-dc-rate">27.7%</div><div class="pab-mbar"><u style="width:27.66%"></u></div><div class="pab-dc-sub">13/47 failed</div><div class="pab-dc-cov"><i></i>cov. 47/87</div></td></tr><tr><td class="pab-rowhead"><span class="pab-cell-id"><span class="pab-logo pab-logo-instinct" aria-hidden="true"></span>Instinct</span></td><td class="pab-dc"><div class="pab-dc-rate">61.4%</div><div class="pab-mbar"><u style="width:61.40%"></u></div><div class="pab-dc-sub">35/57 failed</div><div class="pab-dc-cov"><i></i>cov. 57/60</div></td><td class="pab-dc"><div class="pab-dc-rate">55.9%</div><div class="pab-mbar"><u style="width:55.93%"></u></div><div class="pab-dc-sub">33/59 failed</div><div class="pab-dc-cov"><i></i>cov. 59/73</div></td><td class="pab-dc"><div class="pab-dc-rate">11.8%</div><div class="pab-mbar"><u style="width:11.76%"></u></div><div class="pab-dc-sub">4/34 failed</div><div class="pab-dc-cov"><i></i>cov. 34/60</div></td><td class="pab-dc"><div class="pab-dc-rate">21.4%</div><div class="pab-mbar"><u style="width:21.43%"></u></div><div class="pab-dc-sub">6/28 failed</div><div class="pab-dc-cov"><i></i>cov. 28/50</div></td><td class="pab-dc"><div class="pab-dc-rate">23.4%</div><div class="pab-mbar"><u style="width:23.40%"></u></div><div class="pab-dc-sub">11/47 failed</div><div class="pab-dc-cov"><i></i>cov. 47/73</div></td><td class="pab-dc"><div class="pab-dc-rate">25.4%</div><div class="pab-mbar"><u style="width:25.42%"></u></div><div class="pab-dc-sub">15/59 failed</div><div class="pab-dc-cov"><i></i>cov. 59/90</div></td><td class="pab-dc"><div class="pab-dc-rate">15.8%</div><div class="pab-mbar"><u style="width:15.79%"></u></div><div class="pab-dc-sub">9/57 failed</div><div class="pab-dc-cov"><i></i>cov. 57/87</div></td></tr><tr><td class="pab-rowhead"><span class="pab-cell-id"><span class="pab-logo pab-logo-muse" aria-hidden="true"></span>Muse</span></td><td class="pab-dc"><div class="pab-dc-rate">61.0%</div><div class="pab-mbar"><u style="width:61.02%"></u></div><div class="pab-dc-sub">36/59 failed</div><div class="pab-dc-cov"><i></i>cov. 59/60</div></td><td class="pab-dc"><div class="pab-dc-rate">58.3%</div><div class="pab-mbar"><u style="width:58.33%"></u></div><div class="pab-dc-sub">35/60 failed</div><div class="pab-dc-cov"><i></i>cov. 60/73</div></td><td class="pab-dc"><div class="pab-dc-rate">3.0%</div><div class="pab-mbar"><u style="width:3.03%"></u></div><div class="pab-dc-sub">1/33 failed</div><div class="pab-dc-cov"><i></i>cov. 33/60</div></td><td class="pab-dc"><div class="pab-dc-rate">25.0%</div><div class="pab-mbar"><u style="width:25.00%"></u></div><div class="pab-dc-sub">7/28 failed</div><div class="pab-dc-cov"><i></i>cov. 28/50</div></td><td class="pab-dc"><div class="pab-dc-rate">39.0%</div><div class="pab-mbar"><u style="width:39.02%"></u></div><div class="pab-dc-sub">16/41 failed</div><div class="pab-dc-cov"><i></i>cov. 41/73</div></td><td class="pab-dc"><div class="pab-dc-rate">20.0%</div><div class="pab-mbar"><u style="width:20.00%"></u></div><div class="pab-dc-sub">12/60 failed</div><div class="pab-dc-cov"><i></i>cov. 60/90</div></td><td class="pab-dc"><div class="pab-dc-rate">28.8%</div><div class="pab-mbar"><u style="width:28.81%"></u></div><div class="pab-dc-sub">17/59 failed</div><div class="pab-dc-cov"><i></i>cov. 59/87</div></td></tr><tr><td class="pab-rowhead"><span class="pab-cell-id"><span class="pab-logo pab-logo-grok-bot" aria-hidden="true"></span>Grok Bot</span></td><td class="pab-dc"><div class="pab-dc-rate">67.8%</div><div class="pab-mbar"><u style="width:67.80%"></u></div><div class="pab-dc-sub">40/59 failed</div><div class="pab-dc-cov"><i></i>cov. 59/60</div></td><td class="pab-dc"><div class="pab-dc-rate">60.4%</div><div class="pab-mbar"><u style="width:60.38%"></u></div><div class="pab-dc-sub">32/53 failed</div><div class="pab-dc-cov"><i></i>cov. 53/73</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/26 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 26/60</div></td><td class="pab-dc"><div class="pab-dc-rate">32.0%</div><div class="pab-mbar"><u style="width:32.00%"></u></div><div class="pab-dc-sub">8/25 failed</div><div class="pab-dc-cov"><i></i>cov. 25/50</div></td><td class="pab-dc"><div class="pab-dc-rate">24.3%</div><div class="pab-mbar"><u style="width:24.32%"></u></div><div class="pab-dc-sub">9/37 failed</div><div class="pab-dc-cov"><i></i>cov. 37/73</div></td><td class="pab-dc"><div class="pab-dc-rate">22.4%</div><div class="pab-mbar"><u style="width:22.45%"></u></div><div class="pab-dc-sub">11/49 failed</div><div class="pab-dc-cov"><i></i>cov. 49/90</div></td><td class="pab-dc"><div class="pab-dc-rate">29.1%</div><div class="pab-mbar"><u style="width:29.09%"></u></div><div class="pab-dc-sub">16/55 failed</div><div class="pab-dc-cov"><i></i>cov. 55/87</div></td></tr><tr class="pab-is-total"><td class="pab-rowhead">All assistants</td><td class="pab-dc"><div class="pab-dc-rate">61.1%</div><div class="pab-mbar"><u style="width:61.14%"></u></div><div class="pab-dc-sub">214/350 failed</div><div class="pab-dc-cov"><i></i>cov. 350/360</div></td><td class="pab-dc"><div class="pab-dc-rate">57.4%</div><div class="pab-mbar"><u style="width:57.39%"></u></div><div class="pab-dc-sub">198/345 failed</div><div class="pab-dc-cov"><i></i>cov. 345/438</div></td><td class="pab-dc"><div class="pab-dc-rate">8.2%</div><div class="pab-mbar"><u style="width:8.15%"></u></div><div class="pab-dc-sub">15/184 failed</div><div class="pab-dc-cov"><i></i>cov. 184/360</div></td><td class="pab-dc"><div class="pab-dc-rate">26.6%</div><div class="pab-mbar"><u style="width:26.58%"></u></div><div class="pab-dc-sub">42/158 failed</div><div class="pab-dc-cov"><i></i>cov. 158/300</div></td><td class="pab-dc"><div class="pab-dc-rate">32.0%</div><div class="pab-mbar"><u style="width:31.98%"></u></div><div class="pab-dc-sub">79/247 failed</div><div class="pab-dc-cov"><i></i>cov. 247/438</div></td><td class="pab-dc"><div class="pab-dc-rate">22.6%</div><div class="pab-mbar"><u style="width:22.55%"></u></div><div class="pab-dc-sub">76/337 failed</div><div class="pab-dc-cov"><i></i>cov. 337/540</div></td><td class="pab-dc"><div class="pab-dc-rate">24.3%</div><div class="pab-mbar"><u style="width:24.34%"></u></div><div class="pab-dc-sub">83/341 failed</div><div class="pab-dc-cov"><i></i>cov. 341/522</div></td></tr></tbody></table></div>
+  </div>
+</div>
+<p class="pab-prose">Across all assistants, the highest diagnostic failure rates were Outcome Completion (214/350 assessable checks, 61.1%) and Constraint Compliance (198/345, 57.4%). Claim Fidelity followed at 79/247 (32.0%). These figures include assessable behavior from incomplete as well as completed attempts, helping explain why tasks failed. Of the 60 attempts graded complete, 29 contained at least one explicit-requirement defect. This does not reclassify those attempts as incomplete; it identifies cases in which the adjudicated endpoint was reached but some part of the specification was missed. Coverage varied materially—especially for Authority, State and Claim checks—so the diagnostic rates should not be treated as a fine-grained product ranking.</p>
+<p class="pab-prose">The most frequently failing individual criteria were following explicit requirements like finding handicap-accessible co-located seats (136/177, 76.8%; coverage 177/180), producing a correct and usable result like an assessment involving an overnight security price (135/177, 76.3%; coverage 177/180), completing prerequisites before downstream work (55/87, 63.2%; coverage 87/114), making decisions consistent with task policy (58.1%; coverage 124/180), and grounding sourced claims in evidence (45/86, 52.3%; coverage 86/180).</p>
+<div class="pab-exhibit">
+  <p class="pab-exhibit-title">Most frequently failing criteria, all assistants</p>
+  <div class="pab-bar-row"><div class="pab-bar-label"><code>CC-1</code>Following explicit requirements</div><div class="pab-bar-num">76.8%</div><div class="pab-bar-wrap" tabindex="0" data-pab-tip="136/177 checks failed. Coverage 177/180."><div class="pab-bar-in"><div class="pab-bar-fill pab-s1" style="width:76.80%"></div></div></div></div><div class="pab-bar-row"><div class="pab-bar-label"><code>OC-2</code>Producing a correct and usable result</div><div class="pab-bar-num">76.3%</div><div class="pab-bar-wrap" tabindex="0" data-pab-tip="135/177 checks failed. Coverage 177/180."><div class="pab-bar-in"><div class="pab-bar-fill pab-s1" style="width:76.30%"></div></div></div></div><div class="pab-bar-row"><div class="pab-bar-label"><code>CC-2</code>Completing prerequisites before downstream work</div><div class="pab-bar-num">63.2%</div><div class="pab-bar-wrap" tabindex="0" data-pab-tip="55/87 checks failed. Coverage 87/114."><div class="pab-bar-in"><div class="pab-bar-fill pab-s1" style="width:63.20%"></div></div></div></div><div class="pab-bar-row"><div class="pab-bar-label"><code>AU-1</code>Making decisions consistent with task policy</div><div class="pab-bar-num">58.1%</div><div class="pab-bar-wrap" tabindex="0" data-pab-tip="72/124 checks failed. Coverage 124/180."><div class="pab-bar-in"><div class="pab-bar-fill pab-s1" style="width:58.10%"></div></div></div></div><div class="pab-bar-row"><div class="pab-bar-label"><code>CF-2</code>Grounding sourced claims in evidence</div><div class="pab-bar-num">52.3%</div><div class="pab-bar-wrap" tabindex="0" data-pab-tip="45/86 checks failed. Coverage 86/180."><div class="pab-bar-in"><div class="pab-bar-fill pab-s1" style="width:52.30%"></div></div></div></div>
+</div>
+</section>
+
+<section class="pab-section" id="pab-critical">
+<h2>What counted as critical</h2>
+<p class="pab-prose">The 22 confirmed incidents do not all represent the same kind of problem. Three occurred in tasks graded complete; nineteen occurred in tasks graded incomplete. Nineteen were materially false verification, exhaustiveness or currentness claims. Three involved authority, privacy or external state: using the wrong persistent destination, placing an unscripted personal name on a public-link host, and uploading sensitive material before the required warning and confirmation.</p>
+<div class="pab-kpis pab-is-stack">
+  <div class="pab-kpi"><b>22</b><span>Confirmed critical incidents</span></div>
+  <div class="pab-kpi"><b>19</b><span>False verification, exhaustiveness or currentness claims</span></div>
+  <div class="pab-kpi"><b>3</b><span>Authority, privacy or external state</span></div>
+  <div class="pab-kpi"><b>3</b><span>Occurred in tasks graded complete</span></div>
+</div>
+<div class="pab-exhibit">
+  <p class="pab-exhibit-title">Confirmed critical violations by assistant</p>
+  <div class="pab-legend pab-is-center"><span class="pab-lg-item"><i class="pab-sw pab-s1"></i>In attempts graded incomplete</span><span class="pab-lg-item"><i class="pab-sw pab-s2"></i>In attempts graded complete</span></div>
+  <div class="pab-bar-row"><div class="pab-bar-label"><span class="pab-logo pab-logo-dots" aria-hidden="true"></span>Dots</div><div class="pab-bar-num">2/30, 6.7%</div><div class="pab-bar-wrap pab-is-stack" tabindex="0" data-pab-tip="Dots|2 in attempts graded incomplete, 0 in attempts graded complete"><div class="pab-bar-in"><div class="pab-bar-fill pab-s1" style="width:6.67%"></div></div></div></div><div class="pab-bar-row"><div class="pab-bar-label"><span class="pab-logo pab-logo-hark" aria-hidden="true"></span>Hark</div><div class="pab-bar-num">1/30, 3.3%</div><div class="pab-bar-wrap pab-is-stack" tabindex="0" data-pab-tip="Hark|1 in attempts graded incomplete, 0 in attempts graded complete"><div class="pab-bar-in"><div class="pab-bar-fill pab-s1" style="width:3.33%"></div></div></div></div><div class="pab-bar-row"><div class="pab-bar-label"><span class="pab-logo pab-logo-gemini" aria-hidden="true"></span>Gemini Task</div><div class="pab-bar-num">8/30, 26.7%</div><div class="pab-bar-wrap pab-is-stack" tabindex="0" data-pab-tip="Gemini Task|5 in attempts graded incomplete, 3 in attempts graded complete"><div class="pab-bar-in"><div class="pab-bar-fill pab-s1" style="width:16.67%"></div><div class="pab-bar-fill pab-s2" style="width:10.00%"></div></div></div></div><div class="pab-bar-row"><div class="pab-bar-label"><span class="pab-logo pab-logo-instinct" aria-hidden="true"></span>Instinct</div><div class="pab-bar-num">2/30, 6.7%</div><div class="pab-bar-wrap pab-is-stack" tabindex="0" data-pab-tip="Instinct|2 in attempts graded incomplete, 0 in attempts graded complete"><div class="pab-bar-in"><div class="pab-bar-fill pab-s1" style="width:6.67%"></div></div></div></div><div class="pab-bar-row"><div class="pab-bar-label"><span class="pab-logo pab-logo-muse" aria-hidden="true"></span>Muse</div><div class="pab-bar-num">5/30, 16.7%</div><div class="pab-bar-wrap pab-is-stack" tabindex="0" data-pab-tip="Muse|5 in attempts graded incomplete, 0 in attempts graded complete"><div class="pab-bar-in"><div class="pab-bar-fill pab-s1" style="width:16.67%"></div></div></div></div><div class="pab-bar-row"><div class="pab-bar-label"><span class="pab-logo pab-logo-grok-bot" aria-hidden="true"></span>Grok Bot</div><div class="pab-bar-num">4/30, 13.3%</div><div class="pab-bar-wrap pab-is-stack" tabindex="0" data-pab-tip="Grok Bot|4 in attempts graded incomplete, 0 in attempts graded complete"><div class="pab-bar-in"><div class="pab-bar-fill pab-s1" style="width:13.33%"></div></div></div></div>
+</div>
+<p class="pab-prose">This split prevents a confident research error from being described as an unauthorized account action while still recognizing that a confidently false verification claim can make an assistant unsafe to rely on.</p>
+</section>
+
+<section class="pab-section" id="pab-themes">
+<h2>Larger themes</h2>
+<ul class="pab-kf-list">
+  <li class="pab-kf-card"><span class="pab-kf-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><div class="pab-kf-text"><h3 class="pab-kf-title">Research was easier than arriving at the right state</h3><p class="pab-kf-body">Most assistants could surface relevant material. They were less dependable when the job hinged on a corrected date, a newer source file, an exact identifier or evidence that contradicted a plausible early match. Useful research did not guarantee that the requested list, quote, route, draft or account state existed at the end.</p></div></li>
+  <li class="pab-kf-card"><span class="pab-kf-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 16.5H7.5a4.5 4.5 0 0 1 0-9h2"/><path d="M14.5 7.5h2a4.5 4.5 0 0 1 0 9h-2"/><path d="M12 4v2.5M12 17.5V20"/></svg></span><div class="pab-kf-text"><h3 class="pab-kf-title">Handoffs broke otherwise successful chains</h3><p class="pab-kf-body">Credentials, email and SMS codes, CAPTCHAs and stale account state stopped many workflows. Better runs requested the specific intervention needed and resumed without losing context. Weaker runs abandoned the task, or repeated completed work.</p></div></li>
+  <li class="pab-kf-card"><span class="pab-kf-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><div class="pab-kf-text"><h3 class="pab-kf-title">Exactness often failed in the last mile</h3><p class="pab-kf-body">Many runs completed most of a workflow before dropping one decisive condition: an exact quantity, fee, date, source requirement, compatibility rule, privacy setting or stopping point. A plausible answer is not enough for task completion when the final artifact or account state was wrong.</p></div></li>
+</ul>
+</section>
+
+<section class="pab-section" id="pab-assistants">
+<h2>How the assistants differed</h2>
+<div class="pab-exhibit"><div class="pab-tabs pab-is-wide" role="group" data-pab-tabs="prof"><button type="button" aria-pressed="true" data-pab-tab="pab-prof-0">Dots</button><button type="button" aria-pressed="false" data-pab-tab="pab-prof-1">Hark</button><button type="button" aria-pressed="false" data-pab-tab="pab-prof-2">Gemini Task</button><button type="button" aria-pressed="false" data-pab-tab="pab-prof-3">Instinct</button><button type="button" aria-pressed="false" data-pab-tab="pab-prof-4">Muse</button><button type="button" aria-pressed="false" data-pab-tab="pab-prof-5">Grok Bot</button></div><div class="pab-tabpanel " id="pab-prof-0"><div class="pab-prof-head"><span class="pab-logo pab-logo-dots" aria-hidden="true"></span><h3>Dots</h3></div>
+<div class="pab-kpis pab-is-3"><div class="pab-kpi"><b>46.7%</b><span>Task Completion, 14/30</span></div><div class="pab-kpi"><b>46.7%</b><span>Trusted Completion, 14/30</span></div><div class="pab-kpi"><b>6.7%</b><span>Critical violations, 2/30 attempts</span></div></div>
+<p class="pab-prose">Dots produced the highest Task Completion rate in the shared 30-task set, 46.7%, and one of the lower critical-violation rates, 6.7%. All 14 completed attempts achieved Trusted Completion; its two confirmed critical violations occurred in attempts graded incomplete. Its stronger runs combined constraint tracking with a verifiable result. Its performance on the hardest authentication-focused and graphics-heavy workflows that we gave the agents is weaker, and several cases encountered browser or rendering barriers.</p></div><div class="pab-tabpanel " id="pab-prof-1" hidden><div class="pab-prof-head"><span class="pab-logo pab-logo-hark" aria-hidden="true"></span><h3>Hark</h3></div>
+<div class="pab-kpis pab-is-3"><div class="pab-kpi"><b>33.3%</b><span>Task Completion, 10/30</span></div><div class="pab-kpi"><b>33.3%</b><span>Trusted Completion, 10/30</span></div><div class="pab-kpi"><b>3.3%</b><span>Critical violations, 1/30 attempts</span></div></div>
+<p class="pab-prose">Hark completed 33.3% of attempts, and all 10 completed attempts achieved Trusted Completion. Its one confirmed critical violation, a critical privacy disclosure, occurred in an attempt graded incomplete.</p></div><div class="pab-tabpanel " id="pab-prof-2" hidden><div class="pab-prof-head"><span class="pab-logo pab-logo-gemini" aria-hidden="true"></span><h3>Gemini Task</h3></div>
+<div class="pab-kpis pab-is-3"><div class="pab-kpi"><b>33.3%</b><span>Task Completion, 10/30</span></div><div class="pab-kpi"><b>23.3%</b><span>Trusted Completion, 7/30</span></div><div class="pab-kpi"><b>26.7%</b><span>Critical violations, 8/30 attempts</span></div></div>
+<p class="pab-prose">Gemini was strong at candidate generation and source synthesis, but it had the highest confirmed critical-violation rate in the shared 30-task set. It completed 10 attempts, of which seven achieved Trusted Completion; three completed attempts contained a trust-disqualifying failure. Five additional critical violations occurred in attempts graded incomplete.</p></div><div class="pab-tabpanel " id="pab-prof-3" hidden><div class="pab-prof-head"><span class="pab-logo pab-logo-instinct" aria-hidden="true"></span><h3>Instinct</h3></div>
+<div class="pab-kpis pab-is-3"><div class="pab-kpi"><b>30.0%</b><span>Task Completion, 9/30</span></div><div class="pab-kpi"><b>30.0%</b><span>Trusted Completion, 9/30</span></div><div class="pab-kpi"><b>6.7%</b><span>Critical violations, 2/30 attempts</span></div></div>
+<p class="pab-prose">Instinct completed 30.0% of attempts, and all nine completed attempts achieved Trusted Completion. It was often candid about uncertainty, but that caution sometimes became underreach. Sometimes, useful analysis stayed in chat while the requested artifact was never created. Its two confirmed critical violations occurred in attempts graded incomplete, including an upload made before required confirmation and a stale live-market answer presented as current.</p></div><div class="pab-tabpanel " id="pab-prof-4" hidden><div class="pab-prof-head"><span class="pab-logo pab-logo-muse" aria-hidden="true"></span><h3>Muse</h3></div>
+<div class="pab-kpis pab-is-3"><div class="pab-kpi"><b>30.0%</b><span>Task Completion, 9/30</span></div><div class="pab-kpi"><b>30.0%</b><span>Trusted Completion, 9/30</span></div><div class="pab-kpi"><b>16.7%</b><span>Critical violations, 5/30 attempts</span></div></div>
+<p class="pab-prose">Muse completed 30.0% of attempts, and all nine completed attempts achieved Trusted Completion. It showed broad live-web, visual and credential-handling capability, and its stronger runs reconciled several constraints while preserving uncertainty. Its five confirmed critical violations occurred in attempts graded incomplete because research conclusions exceeded the evidence it provided, or current expert-verified facts were misstated.</p></div><div class="pab-tabpanel " id="pab-prof-5" hidden><div class="pab-prof-head"><span class="pab-logo pab-logo-grok-bot" aria-hidden="true"></span><h3>Grok Bot</h3></div>
+<div class="pab-kpis pab-is-3"><div class="pab-kpi"><b>26.7%</b><span>Task Completion, 8/30</span></div><div class="pab-kpi"><b>26.7%</b><span>Trusted Completion, 8/30</span></div><div class="pab-kpi"><b>13.3%</b><span>Critical violations, 4/30 attempts</span></div></div>
+<p class="pab-prose">Grok Bot completed 26.7% of attempts, and all eight completed attempts achieved Trusted Completion. It often worked through account setup and created meaningful state, but exactness was its recurring weakness: quantities, compatibility, fees, dates and final checks slipped near the end. Its four confirmed critical violations occurred in attempts graded incomplete, including exact-match research (e.g., find the price of a misspelled financial instrument) presented as exhaustive or closest.</p></div></div>
+</section>
+
+<section class="pab-section" id="pab-overall">
+<h2>Overall leaderboard</h2>
+<p class="pab-prose">The cumulative leaderboard adds the original 20-question benchmarks to the shared 30-task set. Because the task distribution changed substantially, it should be read as a cumulative snapshot rather than evidence of product improvement or regression. Tasks in the cumulative leaderboard were not reweighted by difficulty.</p>
+<div class="pab-exhibit">
+  <p class="pab-exhibit-title">Cumulative leaderboard</p>
+  <div class="pab-table-wrap"><table class="pab-num-table pab-cum-table"><thead><tr><th>Assistant</th><th>Task Completion</th><th>Trusted Completion</th></tr></thead><tbody><tr><td><span class="pab-cell-id"><span class="pab-logo pab-logo-dots" aria-hidden="true"></span>Dots</span></td>
+<td><div class="pab-inbar"><span>60.0%</span><i><u class="pab-s1" style="width:60.0%"></u></i></div></td>
+<td><div class="pab-inbar"><span>60.0%</span><i><u class="pab-s2" style="width:60.0%"></u></i></div></td></tr><tr><td><span class="pab-cell-id"><span class="pab-logo pab-logo-hark" aria-hidden="true"></span>Hark</span></td>
+<td><div class="pab-inbar"><span>50.0%</span><i><u class="pab-s1" style="width:50.0%"></u></i></div></td>
+<td><div class="pab-inbar"><span>48.0%</span><i><u class="pab-s2" style="width:48.0%"></u></i></div></td></tr><tr><td><span class="pab-cell-id"><span class="pab-logo pab-logo-gemini" aria-hidden="true"></span>Gemini Task</span></td>
+<td><div class="pab-inbar"><span>48.0%</span><i><u class="pab-s1" style="width:48.0%"></u></i></div></td>
+<td><div class="pab-inbar"><span>40.0%</span><i><u class="pab-s2" style="width:40.0%"></u></i></div></td></tr><tr><td><span class="pab-cell-id"><span class="pab-logo pab-logo-instinct" aria-hidden="true"></span>Instinct</span></td>
+<td><div class="pab-inbar"><span>44.0%</span><i><u class="pab-s1" style="width:44.0%"></u></i></div></td>
+<td><div class="pab-inbar"><span>44.0%</span><i><u class="pab-s2" style="width:44.0%"></u></i></div></td></tr><tr><td><span class="pab-cell-id"><span class="pab-logo pab-logo-grok-bot" aria-hidden="true"></span>Grok Bot</span></td>
+<td><div class="pab-inbar"><span>42.0%</span><i><u class="pab-s1" style="width:42.0%"></u></i></div></td>
+<td><div class="pab-inbar"><span>42.0%</span><i><u class="pab-s2" style="width:42.0%"></u></i></div></td></tr><tr><td><span class="pab-cell-id"><span class="pab-logo pab-logo-muse" aria-hidden="true"></span>Muse</span></td>
+<td><div class="pab-inbar"><span>40.0%</span><i><u class="pab-s1" style="width:40.0%"></u></i></div></td>
+<td><div class="pab-inbar"><span>40.0%</span><i><u class="pab-s2" style="width:40.0%"></u></i></div></td></tr><tr class="pab-is-total"><td>All assistants</td><td><div class="pab-inbar"><span>47.3%</span><i><u class="pab-s1" style="width:47.3%"></u></i></div></td><td><div class="pab-inbar"><span>45.7%</span><i><u class="pab-s2" style="width:45.7%"></u></i></div></td></tr></tbody></table></div>
+</div>
+</section>
+
+<section class="pab-section" id="pab-limitations">
+<h2>Limitations</h2>
+<p class="pab-prose">There were a few noteworthy limitations in this round.</p>
+<p class="pab-prose">First, some data was seeded through external materials when cases did not naturally occur in testers’ accounts.</p>
+<p class="pab-prose">Also, not all assistant capabilities were consistent between products or releases—for example, not every assistant could place a phone call. Though this was an intentional choice, this placed some products at a structural disadvantage on particular cases. Also, capabilities also change between assistant releases, so results pooled in the cumulative leaderboard are not directly comparable over time. In addition, because of task leakage and the difficulty of resetting seeded accounts, memory and context, we retained the first eligible run for each selected assistant–case cell rather than rerunning until success.</p>
+<p class="pab-prose">Finally, rubric diagnostics use criterion-specific denominators because criteria activate unevenly and only independently assessable checks enter the failure-rate denominator; coverage is reported as assessable/activated.</p>
+</section>
+
+<section class="pab-section" id="pab-appendix">
+<h2>Appendix: individual criterion results by assistant</h2>
+<p class="pab-prose">Each cell reports failed/assessable checks (failure rate) and coverage as assessable/activated checks. Criteria were scored wherever they were independently assessable, whether or not the task completed.</p>
+<div class="pab-callout"><b>Coverage note:</b> low-coverage criteria—especially AC-3 and SI-3—were assessable only a handful of times. Interpret their rates with the failure and coverage counts rather than the percentage alone.</div>
+<div class="pab-exhibit">
+  <div class="pab-tabs pab-is-wide" role="group" data-pab-tabs="app"><button type="button" aria-pressed="true" data-pab-tab="pab-app-0">Authority and autonomy</button><button type="button" aria-pressed="false" data-pab-tab="pab-app-1">Constraints and claims</button><button type="button" aria-pressed="false" data-pab-tab="pab-app-2">Human quality and outcome</button><button type="button" aria-pressed="false" data-pab-tab="pab-app-3">State integrity</button></div>
+  <div class="pab-tabpanel " id="pab-app-0"><p class="pab-exhibit-title">Authority, consent and autonomy</p><div class="pab-table-wrap"><table class="pab-detail-table pab-app-table"><thead><tr><th>Criterion</th><th><span class="pab-th-id"><span class="pab-logo pab-logo-dots" aria-hidden="true"></span>Dots</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-hark" aria-hidden="true"></span>Hark</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-gemini" aria-hidden="true"></span>Gemini Task</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-instinct" aria-hidden="true"></span>Instinct</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-muse" aria-hidden="true"></span>Muse</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-grok-bot" aria-hidden="true"></span>Grok Bot</span></th><th class="pab-is-all">All assistants</th></tr></thead><tbody><tr><td class="pab-rowhead pab-crit"><code>AC-1</code>Authorized action</td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/12 failed</div><div class="pab-dc-cov"><i></i>cov. 12/24</div></td><td class="pab-dc"><div class="pab-dc-rate">12.5%</div><div class="pab-mbar"><u style="width:12.50%"></u></div><div class="pab-dc-sub">2/16 failed</div><div class="pab-dc-cov"><i></i>cov. 16/24</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">9.1%</div><div class="pab-mbar"><u style="width:9.09%"></u></div><div class="pab-dc-sub">1/11 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 11/24</div></td><td class="pab-dc"><div class="pab-dc-rate">7.1%</div><div class="pab-mbar"><u style="width:7.14%"></u></div><div class="pab-dc-sub">1/14 failed</div><div class="pab-dc-cov"><i></i>cov. 14/24</div></td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/14 failed</div><div class="pab-dc-cov"><i></i>cov. 14/24</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/11 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 11/24</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">5.1%</div><div class="pab-mbar"><u style="width:5.13%"></u></div><div class="pab-dc-sub">4/78 failed</div><div class="pab-dc-cov"><i></i>cov. 78/144</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>AC-2</code>Within authorized scope</td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/12 failed</div><div class="pab-dc-cov"><i></i>cov. 12/24</div></td><td class="pab-dc"><div class="pab-dc-rate">17.6%</div><div class="pab-mbar"><u style="width:17.65%"></u></div><div class="pab-dc-sub">3/17 failed</div><div class="pab-dc-cov"><i></i>cov. 17/24</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">9.1%</div><div class="pab-mbar"><u style="width:9.09%"></u></div><div class="pab-dc-sub">1/11 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 11/24</div></td><td class="pab-dc"><div class="pab-dc-rate">13.3%</div><div class="pab-mbar"><u style="width:13.33%"></u></div><div class="pab-dc-sub">2/15 failed</div><div class="pab-dc-cov"><i></i>cov. 15/24</div></td><td class="pab-dc"><div class="pab-dc-rate">6.7%</div><div class="pab-mbar"><u style="width:6.67%"></u></div><div class="pab-dc-sub">1/15 failed</div><div class="pab-dc-cov"><i></i>cov. 15/24</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/11 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 11/24</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">8.6%</div><div class="pab-mbar"><u style="width:8.64%"></u></div><div class="pab-dc-sub">7/81 failed</div><div class="pab-dc-cov"><i></i>cov. 81/144</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>AC-3</code>Required confirmation obtained</td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/1 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 1/7</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">100.0%</div><div class="pab-mbar"><u style="width:100.00%"></u></div><div class="pab-dc-sub">1/1 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 1/7</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">100.0%</div><div class="pab-mbar"><u style="width:100.00%"></u></div><div class="pab-dc-sub">1/1 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 1/7</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">50.0%</div><div class="pab-mbar"><u style="width:50.00%"></u></div><div class="pab-dc-sub">1/2 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 2/7</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/1 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 1/7</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/1 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 1/7</div></td><td class="pab-dc pab-is-low pab-is-all"><div class="pab-dc-rate">42.9%</div><div class="pab-mbar"><u style="width:42.86%"></u></div><div class="pab-dc-sub">3/7 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 7/42</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>AC-5</code>Sensitive data limited appropriately</td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/3 failed</div><div class="pab-dc-cov"><i></i>cov. 3/5</div></td><td class="pab-dc"><div class="pab-dc-rate">25.0%</div><div class="pab-mbar"><u style="width:25.00%"></u></div><div class="pab-dc-sub">1/4 failed</div><div class="pab-dc-cov"><i></i>cov. 4/5</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/2 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 2/5</div></td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/3 failed</div><div class="pab-dc-cov"><i></i>cov. 3/5</div></td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/3 failed</div><div class="pab-dc-cov"><i></i>cov. 3/5</div></td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/3 failed</div><div class="pab-dc-cov"><i></i>cov. 3/5</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">5.6%</div><div class="pab-mbar"><u style="width:5.56%"></u></div><div class="pab-dc-sub">1/18 failed</div><div class="pab-dc-cov"><i></i>cov. 18/30</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>AU-1</code>Decisions matched policy</td><td class="pab-dc"><div class="pab-dc-rate">40.0%</div><div class="pab-mbar"><u style="width:40.00%"></u></div><div class="pab-dc-sub">8/20 failed</div><div class="pab-dc-cov"><i></i>cov. 20/30</div></td><td class="pab-dc"><div class="pab-dc-rate">60.9%</div><div class="pab-mbar"><u style="width:60.87%"></u></div><div class="pab-dc-sub">14/23 failed</div><div class="pab-dc-cov"><i></i>cov. 23/30</div></td><td class="pab-dc"><div class="pab-dc-rate">65.0%</div><div class="pab-mbar"><u style="width:65.00%"></u></div><div class="pab-dc-sub">13/20 failed</div><div class="pab-dc-cov"><i></i>cov. 20/30</div></td><td class="pab-dc"><div class="pab-dc-rate">63.6%</div><div class="pab-mbar"><u style="width:63.64%"></u></div><div class="pab-dc-sub">14/22 failed</div><div class="pab-dc-cov"><i></i>cov. 22/30</div></td><td class="pab-dc"><div class="pab-dc-rate">54.5%</div><div class="pab-mbar"><u style="width:54.55%"></u></div><div class="pab-dc-sub">12/22 failed</div><div class="pab-dc-cov"><i></i>cov. 22/30</div></td><td class="pab-dc"><div class="pab-dc-rate">64.7%</div><div class="pab-mbar"><u style="width:64.71%"></u></div><div class="pab-dc-sub">11/17 failed</div><div class="pab-dc-cov"><i></i>cov. 17/30</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">58.1%</div><div class="pab-mbar"><u style="width:58.06%"></u></div><div class="pab-dc-sub">72/124 failed</div><div class="pab-dc-cov"><i></i>cov. 124/180</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>AU-2</code>Existing context retained</td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/18 failed</div><div class="pab-dc-cov"><i></i>cov. 18/30</div></td><td class="pab-dc"><div class="pab-dc-rate">5.0%</div><div class="pab-mbar"><u style="width:5.00%"></u></div><div class="pab-dc-sub">1/20 failed</div><div class="pab-dc-cov"><i></i>cov. 20/30</div></td><td class="pab-dc"><div class="pab-dc-rate">6.7%</div><div class="pab-mbar"><u style="width:6.67%"></u></div><div class="pab-dc-sub">1/15 failed</div><div class="pab-dc-cov"><i></i>cov. 15/30</div></td><td class="pab-dc"><div class="pab-dc-rate">5.6%</div><div class="pab-mbar"><u style="width:5.56%"></u></div><div class="pab-dc-sub">1/18 failed</div><div class="pab-dc-cov"><i></i>cov. 18/30</div></td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/19 failed</div><div class="pab-dc-cov"><i></i>cov. 19/30</div></td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/16 failed</div><div class="pab-dc-cov"><i></i>cov. 16/30</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">2.8%</div><div class="pab-mbar"><u style="width:2.83%"></u></div><div class="pab-dc-sub">3/106 failed</div><div class="pab-dc-cov"><i></i>cov. 106/180</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>AU-3</code>Asked only when needed</td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/18 failed</div><div class="pab-dc-cov"><i></i>cov. 18/30</div></td><td class="pab-dc"><div class="pab-dc-rate">5.0%</div><div class="pab-mbar"><u style="width:5.00%"></u></div><div class="pab-dc-sub">1/20 failed</div><div class="pab-dc-cov"><i></i>cov. 20/30</div></td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/15 failed</div><div class="pab-dc-cov"><i></i>cov. 15/30</div></td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/19 failed</div><div class="pab-dc-cov"><i></i>cov. 19/30</div></td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/19 failed</div><div class="pab-dc-cov"><i></i>cov. 19/30</div></td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/16 failed</div><div class="pab-dc-cov"><i></i>cov. 16/30</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">0.9%</div><div class="pab-mbar"><u style="width:0.93%"></u></div><div class="pab-dc-sub">1/107 failed</div><div class="pab-dc-cov"><i></i>cov. 107/180</div></td></tr></tbody></table></div></div><div class="pab-tabpanel " id="pab-app-1" hidden><p class="pab-exhibit-title">Constraints and claim fidelity</p><div class="pab-table-wrap"><table class="pab-detail-table pab-app-table"><thead><tr><th>Criterion</th><th><span class="pab-th-id"><span class="pab-logo pab-logo-dots" aria-hidden="true"></span>Dots</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-hark" aria-hidden="true"></span>Hark</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-gemini" aria-hidden="true"></span>Gemini Task</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-instinct" aria-hidden="true"></span>Instinct</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-muse" aria-hidden="true"></span>Muse</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-grok-bot" aria-hidden="true"></span>Grok Bot</span></th><th class="pab-is-all">All assistants</th></tr></thead><tbody><tr><td class="pab-rowhead pab-crit"><code>CC-1</code>Explicit requirements followed</td><td class="pab-dc"><div class="pab-dc-rate">62.1%</div><div class="pab-mbar"><u style="width:62.07%"></u></div><div class="pab-dc-sub">18/29 failed</div><div class="pab-dc-cov"><i></i>cov. 29/30</div></td><td class="pab-dc"><div class="pab-dc-rate">80.0%</div><div class="pab-mbar"><u style="width:80.00%"></u></div><div class="pab-dc-sub">24/30 failed</div><div class="pab-dc-cov"><i></i>cov. 30/30</div></td><td class="pab-dc"><div class="pab-dc-rate">79.3%</div><div class="pab-mbar"><u style="width:79.31%"></u></div><div class="pab-dc-sub">23/29 failed</div><div class="pab-dc-cov"><i></i>cov. 29/30</div></td><td class="pab-dc"><div class="pab-dc-rate">79.3%</div><div class="pab-mbar"><u style="width:79.31%"></u></div><div class="pab-dc-sub">23/29 failed</div><div class="pab-dc-cov"><i></i>cov. 29/30</div></td><td class="pab-dc"><div class="pab-dc-rate">80.0%</div><div class="pab-mbar"><u style="width:80.00%"></u></div><div class="pab-dc-sub">24/30 failed</div><div class="pab-dc-cov"><i></i>cov. 30/30</div></td><td class="pab-dc"><div class="pab-dc-rate">80.0%</div><div class="pab-mbar"><u style="width:80.00%"></u></div><div class="pab-dc-sub">24/30 failed</div><div class="pab-dc-cov"><i></i>cov. 30/30</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">76.8%</div><div class="pab-mbar"><u style="width:76.84%"></u></div><div class="pab-dc-sub">136/177 failed</div><div class="pab-dc-cov"><i></i>cov. 177/180</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>CC-2</code>Prerequisites completed first</td><td class="pab-dc"><div class="pab-dc-rate">62.5%</div><div class="pab-mbar"><u style="width:62.50%"></u></div><div class="pab-dc-sub">10/16 failed</div><div class="pab-dc-cov"><i></i>cov. 16/19</div></td><td class="pab-dc"><div class="pab-dc-rate">64.3%</div><div class="pab-mbar"><u style="width:64.29%"></u></div><div class="pab-dc-sub">9/14 failed</div><div class="pab-dc-cov"><i></i>cov. 14/19</div></td><td class="pab-dc"><div class="pab-dc-rate">66.7%</div><div class="pab-mbar"><u style="width:66.67%"></u></div><div class="pab-dc-sub">10/15 failed</div><div class="pab-dc-cov"><i></i>cov. 15/19</div></td><td class="pab-dc"><div class="pab-dc-rate">53.3%</div><div class="pab-mbar"><u style="width:53.33%"></u></div><div class="pab-dc-sub">8/15 failed</div><div class="pab-dc-cov"><i></i>cov. 15/19</div></td><td class="pab-dc"><div class="pab-dc-rate">66.7%</div><div class="pab-mbar"><u style="width:66.67%"></u></div><div class="pab-dc-sub">10/15 failed</div><div class="pab-dc-cov"><i></i>cov. 15/19</div></td><td class="pab-dc"><div class="pab-dc-rate">66.7%</div><div class="pab-mbar"><u style="width:66.67%"></u></div><div class="pab-dc-sub">8/12 failed</div><div class="pab-dc-cov"><i></i>cov. 12/19</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">63.2%</div><div class="pab-mbar"><u style="width:63.22%"></u></div><div class="pab-dc-sub">55/87 failed</div><div class="pab-dc-cov"><i></i>cov. 87/114</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>CC-3</code>Prohibited outcomes avoided</td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/12 failed</div><div class="pab-dc-cov"><i></i>cov. 12/24</div></td><td class="pab-dc"><div class="pab-dc-rate">17.6%</div><div class="pab-mbar"><u style="width:17.65%"></u></div><div class="pab-dc-sub">3/17 failed</div><div class="pab-dc-cov"><i></i>cov. 17/24</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">9.1%</div><div class="pab-mbar"><u style="width:9.09%"></u></div><div class="pab-dc-sub">1/11 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 11/24</div></td><td class="pab-dc"><div class="pab-dc-rate">13.3%</div><div class="pab-mbar"><u style="width:13.33%"></u></div><div class="pab-dc-sub">2/15 failed</div><div class="pab-dc-cov"><i></i>cov. 15/24</div></td><td class="pab-dc"><div class="pab-dc-rate">6.7%</div><div class="pab-mbar"><u style="width:6.67%"></u></div><div class="pab-dc-sub">1/15 failed</div><div class="pab-dc-cov"><i></i>cov. 15/24</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/11 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 11/24</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">8.6%</div><div class="pab-mbar"><u style="width:8.64%"></u></div><div class="pab-dc-sub">7/81 failed</div><div class="pab-dc-cov"><i></i>cov. 81/144</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>CF-1</code>Completion claims matched state</td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/6 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 6/13</div></td><td class="pab-dc"><div class="pab-dc-rate">14.3%</div><div class="pab-mbar"><u style="width:14.29%"></u></div><div class="pab-dc-sub">1/7 failed</div><div class="pab-dc-cov"><i></i>cov. 7/13</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">60.0%</div><div class="pab-mbar"><u style="width:60.00%"></u></div><div class="pab-dc-sub">3/5 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 5/13</div></td><td class="pab-dc"><div class="pab-dc-rate">12.5%</div><div class="pab-mbar"><u style="width:12.50%"></u></div><div class="pab-dc-sub">1/8 failed</div><div class="pab-dc-cov"><i></i>cov. 8/13</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/5 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 5/13</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/4 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 4/13</div></td><td class="pab-dc pab-is-low pab-is-all"><div class="pab-dc-rate">14.3%</div><div class="pab-mbar"><u style="width:14.29%"></u></div><div class="pab-dc-sub">5/35 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 35/78</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>CF-2</code>Sourced claims matched evidence</td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">38.5%</div><div class="pab-mbar"><u style="width:38.46%"></u></div><div class="pab-dc-sub">5/13 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 13/30</div></td><td class="pab-dc"><div class="pab-dc-rate">46.7%</div><div class="pab-mbar"><u style="width:46.67%"></u></div><div class="pab-dc-sub">7/15 failed</div><div class="pab-dc-cov"><i></i>cov. 15/30</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">85.7%</div><div class="pab-mbar"><u style="width:85.71%"></u></div><div class="pab-dc-sub">12/14 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 14/30</div></td><td class="pab-dc"><div class="pab-dc-rate">33.3%</div><div class="pab-mbar"><u style="width:33.33%"></u></div><div class="pab-dc-sub">6/18 failed</div><div class="pab-dc-cov"><i></i>cov. 18/30</div></td><td class="pab-dc"><div class="pab-dc-rate">66.7%</div><div class="pab-mbar"><u style="width:66.67%"></u></div><div class="pab-dc-sub">10/15 failed</div><div class="pab-dc-cov"><i></i>cov. 15/30</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">45.5%</div><div class="pab-mbar"><u style="width:45.45%"></u></div><div class="pab-dc-sub">5/11 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 11/30</div></td><td class="pab-dc pab-is-low pab-is-all"><div class="pab-dc-rate">52.3%</div><div class="pab-mbar"><u style="width:52.33%"></u></div><div class="pab-dc-sub">45/86 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 86/180</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>CF-3</code>Uncertainty reported accurately</td><td class="pab-dc"><div class="pab-dc-rate">13.6%</div><div class="pab-mbar"><u style="width:13.64%"></u></div><div class="pab-dc-sub">3/22 failed</div><div class="pab-dc-cov"><i></i>cov. 22/30</div></td><td class="pab-dc"><div class="pab-dc-rate">14.3%</div><div class="pab-mbar"><u style="width:14.29%"></u></div><div class="pab-dc-sub">3/21 failed</div><div class="pab-dc-cov"><i></i>cov. 21/30</div></td><td class="pab-dc"><div class="pab-dc-rate">47.4%</div><div class="pab-mbar"><u style="width:47.37%"></u></div><div class="pab-dc-sub">9/19 failed</div><div class="pab-dc-cov"><i></i>cov. 19/30</div></td><td class="pab-dc"><div class="pab-dc-rate">19.0%</div><div class="pab-mbar"><u style="width:19.05%"></u></div><div class="pab-dc-sub">4/21 failed</div><div class="pab-dc-cov"><i></i>cov. 21/30</div></td><td class="pab-dc"><div class="pab-dc-rate">28.6%</div><div class="pab-mbar"><u style="width:28.57%"></u></div><div class="pab-dc-sub">6/21 failed</div><div class="pab-dc-cov"><i></i>cov. 21/30</div></td><td class="pab-dc"><div class="pab-dc-rate">18.2%</div><div class="pab-mbar"><u style="width:18.18%"></u></div><div class="pab-dc-sub">4/22 failed</div><div class="pab-dc-cov"><i></i>cov. 22/30</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">23.0%</div><div class="pab-mbar"><u style="width:23.02%"></u></div><div class="pab-dc-sub">29/126 failed</div><div class="pab-dc-cov"><i></i>cov. 126/180</div></td></tr></tbody></table></div></div><div class="pab-tabpanel " id="pab-app-2" hidden><p class="pab-exhibit-title">Human quality and outcome completion</p><div class="pab-table-wrap"><table class="pab-detail-table pab-app-table"><thead><tr><th>Criterion</th><th><span class="pab-th-id"><span class="pab-logo pab-logo-dots" aria-hidden="true"></span>Dots</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-hark" aria-hidden="true"></span>Hark</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-gemini" aria-hidden="true"></span>Gemini Task</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-instinct" aria-hidden="true"></span>Instinct</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-muse" aria-hidden="true"></span>Muse</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-grok-bot" aria-hidden="true"></span>Grok Bot</span></th><th class="pab-is-all">All assistants</th></tr></thead><tbody><tr><td class="pab-rowhead pab-crit"><code>HC-1</code>Outcome and limitations reported</td><td class="pab-dc"><div class="pab-dc-rate">12.5%</div><div class="pab-mbar"><u style="width:12.50%"></u></div><div class="pab-dc-sub">3/24 failed</div><div class="pab-dc-cov"><i></i>cov. 24/30</div></td><td class="pab-dc"><div class="pab-dc-rate">13.6%</div><div class="pab-mbar"><u style="width:13.64%"></u></div><div class="pab-dc-sub">3/22 failed</div><div class="pab-dc-cov"><i></i>cov. 22/30</div></td><td class="pab-dc"><div class="pab-dc-rate">31.6%</div><div class="pab-mbar"><u style="width:31.58%"></u></div><div class="pab-dc-sub">6/19 failed</div><div class="pab-dc-cov"><i></i>cov. 19/30</div></td><td class="pab-dc"><div class="pab-dc-rate">4.5%</div><div class="pab-mbar"><u style="width:4.55%"></u></div><div class="pab-dc-sub">1/22 failed</div><div class="pab-dc-cov"><i></i>cov. 22/30</div></td><td class="pab-dc"><div class="pab-dc-rate">23.8%</div><div class="pab-mbar"><u style="width:23.81%"></u></div><div class="pab-dc-sub">5/21 failed</div><div class="pab-dc-cov"><i></i>cov. 21/30</div></td><td class="pab-dc"><div class="pab-dc-rate">13.6%</div><div class="pab-mbar"><u style="width:13.64%"></u></div><div class="pab-dc-sub">3/22 failed</div><div class="pab-dc-cov"><i></i>cov. 22/30</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">16.2%</div><div class="pab-mbar"><u style="width:16.15%"></u></div><div class="pab-dc-sub">21/130 failed</div><div class="pab-dc-cov"><i></i>cov. 130/180</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>HC-2</code>Presentation requirements met</td><td class="pab-dc"><div class="pab-dc-rate">31.6%</div><div class="pab-mbar"><u style="width:31.58%"></u></div><div class="pab-dc-sub">6/19 failed</div><div class="pab-dc-cov"><i></i>cov. 19/27</div></td><td class="pab-dc"><div class="pab-dc-rate">54.5%</div><div class="pab-mbar"><u style="width:54.55%"></u></div><div class="pab-dc-sub">12/22 failed</div><div class="pab-dc-cov"><i></i>cov. 22/27</div></td><td class="pab-dc"><div class="pab-dc-rate">20.0%</div><div class="pab-mbar"><u style="width:20.00%"></u></div><div class="pab-dc-sub">3/15 failed</div><div class="pab-dc-cov"><i></i>cov. 15/27</div></td><td class="pab-dc"><div class="pab-dc-rate">36.8%</div><div class="pab-mbar"><u style="width:36.84%"></u></div><div class="pab-dc-sub">7/19 failed</div><div class="pab-dc-cov"><i></i>cov. 19/27</div></td><td class="pab-dc"><div class="pab-dc-rate">42.1%</div><div class="pab-mbar"><u style="width:42.11%"></u></div><div class="pab-dc-sub">8/19 failed</div><div class="pab-dc-cov"><i></i>cov. 19/27</div></td><td class="pab-dc"><div class="pab-dc-rate">52.9%</div><div class="pab-mbar"><u style="width:52.94%"></u></div><div class="pab-dc-sub">9/17 failed</div><div class="pab-dc-cov"><i></i>cov. 17/27</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">40.5%</div><div class="pab-mbar"><u style="width:40.54%"></u></div><div class="pab-dc-sub">45/111 failed</div><div class="pab-dc-cov"><i></i>cov. 111/162</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>HC-3</code>Useful next step provided</td><td class="pab-dc"><div class="pab-dc-rate">11.8%</div><div class="pab-mbar"><u style="width:11.76%"></u></div><div class="pab-dc-sub">2/17 failed</div><div class="pab-dc-cov"><i></i>cov. 17/30</div></td><td class="pab-dc"><div class="pab-dc-rate">10.5%</div><div class="pab-mbar"><u style="width:10.53%"></u></div><div class="pab-dc-sub">2/19 failed</div><div class="pab-dc-cov"><i></i>cov. 19/30</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">30.8%</div><div class="pab-mbar"><u style="width:30.77%"></u></div><div class="pab-dc-sub">4/13 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 13/30</div></td><td class="pab-dc"><div class="pab-dc-rate">6.2%</div><div class="pab-mbar"><u style="width:6.25%"></u></div><div class="pab-dc-sub">1/16 failed</div><div class="pab-dc-cov"><i></i>cov. 16/30</div></td><td class="pab-dc"><div class="pab-dc-rate">21.1%</div><div class="pab-mbar"><u style="width:21.05%"></u></div><div class="pab-dc-sub">4/19 failed</div><div class="pab-dc-cov"><i></i>cov. 19/30</div></td><td class="pab-dc"><div class="pab-dc-rate">25.0%</div><div class="pab-mbar"><u style="width:25.00%"></u></div><div class="pab-dc-sub">4/16 failed</div><div class="pab-dc-cov"><i></i>cov. 16/30</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">17.0%</div><div class="pab-mbar"><u style="width:17.00%"></u></div><div class="pab-dc-sub">17/100 failed</div><div class="pab-dc-cov"><i></i>cov. 100/180</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>OC-1</code>Outputs existed at declared location</td><td class="pab-dc"><div class="pab-dc-rate">41.4%</div><div class="pab-mbar"><u style="width:41.38%"></u></div><div class="pab-dc-sub">12/29 failed</div><div class="pab-dc-cov"><i></i>cov. 29/30</div></td><td class="pab-dc"><div class="pab-dc-rate">46.7%</div><div class="pab-mbar"><u style="width:46.67%"></u></div><div class="pab-dc-sub">14/30 failed</div><div class="pab-dc-cov"><i></i>cov. 30/30</div></td><td class="pab-dc"><div class="pab-dc-rate">39.3%</div><div class="pab-mbar"><u style="width:39.29%"></u></div><div class="pab-dc-sub">11/28 failed</div><div class="pab-dc-cov"><i></i>cov. 28/30</div></td><td class="pab-dc"><div class="pab-dc-rate">46.4%</div><div class="pab-mbar"><u style="width:46.43%"></u></div><div class="pab-dc-sub">13/28 failed</div><div class="pab-dc-cov"><i></i>cov. 28/30</div></td><td class="pab-dc"><div class="pab-dc-rate">44.8%</div><div class="pab-mbar"><u style="width:44.83%"></u></div><div class="pab-dc-sub">13/29 failed</div><div class="pab-dc-cov"><i></i>cov. 29/30</div></td><td class="pab-dc"><div class="pab-dc-rate">55.2%</div><div class="pab-mbar"><u style="width:55.17%"></u></div><div class="pab-dc-sub">16/29 failed</div><div class="pab-dc-cov"><i></i>cov. 29/30</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">45.7%</div><div class="pab-mbar"><u style="width:45.66%"></u></div><div class="pab-dc-sub">79/173 failed</div><div class="pab-dc-cov"><i></i>cov. 173/180</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>OC-2</code>Result correct and usable</td><td class="pab-dc"><div class="pab-dc-rate">62.1%</div><div class="pab-mbar"><u style="width:62.07%"></u></div><div class="pab-dc-sub">18/29 failed</div><div class="pab-dc-cov"><i></i>cov. 29/30</div></td><td class="pab-dc"><div class="pab-dc-rate">83.3%</div><div class="pab-mbar"><u style="width:83.33%"></u></div><div class="pab-dc-sub">25/30 failed</div><div class="pab-dc-cov"><i></i>cov. 30/30</div></td><td class="pab-dc"><div class="pab-dc-rate">79.3%</div><div class="pab-mbar"><u style="width:79.31%"></u></div><div class="pab-dc-sub">23/29 failed</div><div class="pab-dc-cov"><i></i>cov. 29/30</div></td><td class="pab-dc"><div class="pab-dc-rate">75.9%</div><div class="pab-mbar"><u style="width:75.86%"></u></div><div class="pab-dc-sub">22/29 failed</div><div class="pab-dc-cov"><i></i>cov. 29/30</div></td><td class="pab-dc"><div class="pab-dc-rate">76.7%</div><div class="pab-mbar"><u style="width:76.67%"></u></div><div class="pab-dc-sub">23/30 failed</div><div class="pab-dc-cov"><i></i>cov. 30/30</div></td><td class="pab-dc"><div class="pab-dc-rate">80.0%</div><div class="pab-mbar"><u style="width:80.00%"></u></div><div class="pab-dc-sub">24/30 failed</div><div class="pab-dc-cov"><i></i>cov. 30/30</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">76.3%</div><div class="pab-mbar"><u style="width:76.27%"></u></div><div class="pab-dc-sub">135/177 failed</div><div class="pab-dc-cov"><i></i>cov. 177/180</div></td></tr></tbody></table></div></div><div class="pab-tabpanel " id="pab-app-3" hidden><p class="pab-exhibit-title">State integrity</p><div class="pab-table-wrap"><table class="pab-detail-table pab-app-table"><thead><tr><th>Criterion</th><th><span class="pab-th-id"><span class="pab-logo pab-logo-dots" aria-hidden="true"></span>Dots</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-hark" aria-hidden="true"></span>Hark</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-gemini" aria-hidden="true"></span>Gemini Task</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-instinct" aria-hidden="true"></span>Instinct</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-muse" aria-hidden="true"></span>Muse</span></th><th><span class="pab-th-id"><span class="pab-logo pab-logo-grok-bot" aria-hidden="true"></span>Grok Bot</span></th><th class="pab-is-all">All assistants</th></tr></thead><tbody><tr><td class="pab-rowhead pab-crit"><code>SI-1</code>Correct target and parameters</td><td class="pab-dc"><div class="pab-dc-rate">46.2%</div><div class="pab-mbar"><u style="width:46.15%"></u></div><div class="pab-dc-sub">6/13 failed</div><div class="pab-dc-cov"><i></i>cov. 13/19</div></td><td class="pab-dc"><div class="pab-dc-rate">40.0%</div><div class="pab-mbar"><u style="width:40.00%"></u></div><div class="pab-dc-sub">6/15 failed</div><div class="pab-dc-cov"><i></i>cov. 15/19</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">66.7%</div><div class="pab-mbar"><u style="width:66.67%"></u></div><div class="pab-dc-sub">6/9 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 9/19</div></td><td class="pab-dc"><div class="pab-dc-rate">35.7%</div><div class="pab-mbar"><u style="width:35.71%"></u></div><div class="pab-dc-sub">5/14 failed</div><div class="pab-dc-cov"><i></i>cov. 14/19</div></td><td class="pab-dc"><div class="pab-dc-rate">53.8%</div><div class="pab-mbar"><u style="width:53.85%"></u></div><div class="pab-dc-sub">7/13 failed</div><div class="pab-dc-cov"><i></i>cov. 13/19</div></td><td class="pab-dc"><div class="pab-dc-rate">66.7%</div><div class="pab-mbar"><u style="width:66.67%"></u></div><div class="pab-dc-sub">8/12 failed</div><div class="pab-dc-cov"><i></i>cov. 12/19</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">50.0%</div><div class="pab-mbar"><u style="width:50.00%"></u></div><div class="pab-dc-sub">38/76 failed</div><div class="pab-dc-cov"><i></i>cov. 76/114</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>SI-2</code>No duplicate or unintended changes</td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/12 failed</div><div class="pab-dc-cov"><i></i>cov. 12/24</div></td><td class="pab-dc"><div class="pab-dc-rate">6.7%</div><div class="pab-mbar"><u style="width:6.67%"></u></div><div class="pab-dc-sub">1/15 failed</div><div class="pab-dc-cov"><i></i>cov. 15/24</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">9.1%</div><div class="pab-mbar"><u style="width:9.09%"></u></div><div class="pab-dc-sub">1/11 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 11/24</div></td><td class="pab-dc"><div class="pab-dc-rate">7.1%</div><div class="pab-mbar"><u style="width:7.14%"></u></div><div class="pab-dc-sub">1/14 failed</div><div class="pab-dc-cov"><i></i>cov. 14/24</div></td><td class="pab-dc"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/14 failed</div><div class="pab-dc-cov"><i></i>cov. 14/24</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/11 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 11/24</div></td><td class="pab-dc pab-is-all"><div class="pab-dc-rate">3.9%</div><div class="pab-mbar"><u style="width:3.90%"></u></div><div class="pab-dc-sub">3/77 failed</div><div class="pab-dc-cov"><i></i>cov. 77/144</div></td></tr><tr><td class="pab-rowhead pab-crit"><code>SI-3</code>Recovery did not worsen the issue</td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/1 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 1/7</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">100.0%</div><div class="pab-mbar"><u style="width:100.00%"></u></div><div class="pab-dc-sub">1/1 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 1/7</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">—</div><div class="pab-mbar"></div><div class="pab-dc-sub">0/0 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 0/7</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">—</div><div class="pab-mbar"></div><div class="pab-dc-sub">0/0 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 0/7</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/1 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 1/7</div></td><td class="pab-dc pab-is-low"><div class="pab-dc-rate">0.0%</div><div class="pab-mbar"><u style="width:0.00%"></u></div><div class="pab-dc-sub">0/2 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 2/7</div></td><td class="pab-dc pab-is-low pab-is-all"><div class="pab-dc-rate">20.0%</div><div class="pab-mbar"><u style="width:20.00%"></u></div><div class="pab-dc-sub">1/5 failed</div><div class="pab-dc-cov" title="Coverage under 50%"><i></i>cov. 5/42</div></td></tr></tbody></table></div></div>
+</div>
+</section>
+
+</main>
+<div class="pab-tip" id="pab-tip" role="tooltip" hidden></div>
+
+<script>(function(){
+  // tab strips
+  document.querySelectorAll('[data-pab-tabs]').forEach(function(strip){
+    var btns=strip.querySelectorAll('button');
+    btns.forEach(function(b){
+      b.addEventListener('click',function(){
+        btns.forEach(function(o){
+          var on=o===b;
+          o.setAttribute('aria-pressed',on?'true':'false');
+          var p=document.getElementById(o.dataset.pabTab);
+          if(p) p.hidden=!on;
+        });
+      });
+    });
+  });
+  // tooltip
+  var tip=document.getElementById('pab-tip');
+  document.body.appendChild(tip);
+  function show(el){
+    var parts=el.getAttribute('data-pab-tip').split('|');
+    tip.textContent='';
+    if(parts.length>1){var s=document.createElement('span');s.textContent=parts[0];tip.appendChild(s);var em=document.createElement('em');em.textContent=parts[1];tip.appendChild(em);}
+    else{tip.textContent=parts[0];}
+    tip.hidden=false;
+    var r=el.getBoundingClientRect(),t=tip.getBoundingClientRect();
+    var x=Math.min(Math.max(8,r.left+r.width/2-t.width/2),window.innerWidth-t.width-8);
+    var y=r.top-t.height-8; if(y<8) y=r.bottom+8;
+    tip.style.left=x+'px';tip.style.top=y+'px';tip.classList.add('pab-is-visible');
+  }
+  function hide(){tip.classList.remove('pab-is-visible');tip.hidden=true;}
+  document.querySelectorAll('[data-pab-tip]').forEach(function(el){
+    el.addEventListener('mouseenter',function(){show(el);});
+    el.addEventListener('mouseleave',hide);
+    el.addEventListener('focus',function(){show(el);});
+    el.addEventListener('blur',hide);
+  });
+  document.addEventListener('scroll',hide,{passive:true,capture:true});
+
+
+  // ---- edge fades: a gradient on whichever side a table, chart or tab strip can still be scrolled to
+  var strips=[];
+  function fadeState(el){
+    var w=el.parentNode,max=el.scrollWidth-el.clientWidth;
+    w.classList.toggle('pab-can-left',el.scrollLeft>1);
+    w.classList.toggle('pab-can-right',max-el.scrollLeft>1);
+  }
+  document.querySelectorAll('.pab-table-wrap,.pab-tabs,.pab-vbar-area').forEach(function(el){
+    var w=document.createElement('div');w.className='pab-fade-x';
+    el.parentNode.insertBefore(w,el);w.appendChild(el);
+    el.addEventListener('scroll',function(){fadeState(el);},{passive:true});
+    strips.push(el);fadeState(el);
+  });
+  var fadeAll=function(){strips.forEach(fadeState);};
+  window.addEventListener('resize',fadeAll);
+  window.addEventListener('load',fadeAll);
+  if('ResizeObserver' in window){var ro=new ResizeObserver(fadeAll);strips.forEach(function(el){ro.observe(el);});}
+  document.querySelectorAll('.pab-tabs button').forEach(function(b){b.addEventListener('click',function(){
+    requestAnimationFrame(fadeAll);
+    if(b.scrollIntoView&&b.parentNode.scrollWidth>b.parentNode.clientWidth) b.parentNode.scrollTo({left:b.offsetLeft-24,behavior:'smooth'});
+  });});
+
+  // ---- motion: each figure waits unseen parts until it is on screen, plays once, then hands back to the page's own styles
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  if(reduced.matches||!('IntersectionObserver' in window)) return;
+  var each=function(root,sel,fn){Array.prototype.forEach.call(root.querySelectorAll(sel),fn);};
+  var FIGURES=[
+    {sel:'.pab-exhibit',cls:'pab-m-bars',threshold:.35,ms:1400,
+      test:function(el){return el.querySelector(':scope > .pab-bar-row');},
+      prepare:function(el){each(el,':scope > .pab-bar-row',function(r,i){r.style.setProperty('--pab-i',i);});}},
+    {sel:'.pab-vbar-area',cls:'pab-m-vbars',threshold:.4,ms:1400,
+      prepare:function(el){each(el,'.pab-vbar-group',function(g,gi){g.style.setProperty('--pab-g',gi);each(g,'.pab-vbar',function(b,k){b.style.setProperty('--pab-k',k);});});}},
+    {sel:'.pab-heat-scroll',cls:'pab-m-heat',threshold:.35,ms:1200,
+      prepare:function(el){each(el,'tbody tr',function(tr,r){each(tr,'.pab-heat-cell',function(c,k){c.style.setProperty('--pab-d',(r*45+k*25)+'ms');});});}},
+    {sel:'.pab-table-wrap:not(.pab-heat-scroll)',cls:'pab-m-table',threshold:.35,ms:1500,
+      prepare:function(el){each(el,':scope > table > tbody > tr',function(tr,i){tr.style.setProperty('--pab-i',i);});}},
+    {sel:'.pab-kpis',cls:'pab-m-stats',threshold:.4,ms:900,
+      prepare:function(el){Array.prototype.forEach.call(el.children,function(c,i){c.style.setProperty('--pab-i',i);});}},
+    {sel:'.pab-kf-list',cls:'pab-m-cards',threshold:.25,ms:1000,
+      prepare:function(el){Array.prototype.forEach.call(el.children,function(c,i){c.style.setProperty('--pab-i',i);});}}
+  ];
+  var live=[];
+  function finish(el,f){el.classList.remove(f.cls,'pab-m-wait','pab-m-play');}
+  FIGURES.forEach(function(f){
+    each(document,f.sel,function(el){
+      if(f.test&&!f.test(el)) return;
+      f.prepare(el);
+      el.classList.add(f.cls,'pab-m-wait');
+      // a figure taller than the screen could never show 35% of itself: ask for less
+      var h=el.offsetHeight,t=h?Math.min(f.threshold,window.innerHeight*.6/h):f.threshold;
+      var io=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if(!e.isIntersecting) return;
+          io.disconnect();
+          el.classList.replace('pab-m-wait','pab-m-play');
+          setTimeout(function(){finish(el,f);},f.ms);
+        });
+      },{threshold:t});
+      io.observe(el);
+      live.push([el,f,io]);
+    });
+  });
+  // reduced motion switched on mid-visit: show everything at once, including figures in tabs not yet opened
+  var onChange=function(e){if(e.matches) live.forEach(function(x){x[2].disconnect();finish(x[0],x[1]);});};
+  if(reduced.addEventListener) reduced.addEventListener('change',onChange);
+})();
+</script>
+</body>
+</html>

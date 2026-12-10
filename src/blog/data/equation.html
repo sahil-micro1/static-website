@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lead equation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500&display=swap">
+<style>
+  :root {
+    --eq-bg: #121212;
+    --eq-sans: Outfit, system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--eq-bg);
+    color: rgba(255, 255, 255, 0.7);
+    font: 400 16px/1.5 var(--eq-sans);
+    font-family: var(--eq-sans);
+    letter-spacing: normal;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    width: 856px;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .eq-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    margin: 0;
+    padding: 29px 16px 16px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0;
+    container-type: inline-size;
+  }
+
+  .eq-card p { margin: 0; letter-spacing: normal; }
+
+  .eq-formula-scroll {
+    width: 100%;
+  }
+
+  .eq-formula {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 18px 14px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .eq-piece {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .eq-term {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .eq-term-k {
+    font: 400 25px/1.2 var(--eq-sans);
+    color: rgba(255, 255, 255, 0.95);
+    white-space: nowrap;
+  }
+
+  .eq-term.eq-is-lead .eq-term-k { color: #a8b0ff; }
+
+  .eq-term-d {
+    font: 400 12px/1.4 var(--eq-sans);
+    color: rgba(255, 255, 255, 0.5);
+    text-align: center;
+  }
+
+  .eq-term.eq-is-lead .eq-term-d { width: 100px; }
+  .eq-term.eq-is-share .eq-term-d { width: 120px; }
+  .eq-term.eq-is-months .eq-term-d { width: 150px; }
+  .eq-term.eq-is-ratio .eq-term-d { width: 268px; }
+
+  .eq-op {
+    font: 400 28px/1.2 var(--eq-sans);
+    color: rgba(255, 255, 255, 0.45);
+    white-space: nowrap;
+  }
+
+  .eq-rule {
+    width: 100%;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .eq-examples {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .eq-ex {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid transparent;
+    border-radius: 0;
+  }
+
+  .eq-ex.eq-is-on {
+    background: rgba(109, 124, 255, 0.1);
+    border-color: rgba(109, 124, 255, 0.4);
+  }
+
+  .eq-ex-k {
+    width: 100%;
+    font: 400 13px/1.5 var(--eq-sans);
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .eq-ex-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+    font: 400 16px/1.4 var(--eq-sans);
+    letter-spacing: normal;
+    color: rgba(255, 255, 255, 0.8);
+    white-space: nowrap;
+  }
+
+  .eq-ex-e {
+    font: 400 16px/1.4 var(--eq-sans);
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .eq-ex-v {
+    font: 500 20px/1.3 var(--eq-sans);
+    color: #fff;
+  }
+
+  @container (max-width: 720px) {
+    .eq-card { padding: 22px 14px 14px; gap: 18px; }
+    .eq-term-k { font-size: 22px; white-space: normal; text-align: center; }
+    .eq-op { font-size: 22px; }
+    .eq-term.eq-is-lead .eq-term-d,
+    .eq-term.eq-is-share .eq-term-d,
+    .eq-term.eq-is-months .eq-term-d,
+    .eq-term.eq-is-ratio .eq-term-d {
+      width: auto;
+      max-width: 168px;
+    }
+    .eq-examples { flex-direction: column; }
+    .eq-ex-row { flex-wrap: wrap; white-space: normal; }
+  }
+
+  @container (max-width: 420px) {
+    .eq-formula { flex-direction: column; align-items: center; gap: 12px; }
+    .eq-piece { flex-direction: column; align-items: center; gap: 6px; }
+    .eq-term.eq-is-lead .eq-term-d,
+    .eq-term.eq-is-share .eq-term-d,
+    .eq-term.eq-is-months .eq-term-d,
+    .eq-term.eq-is-ratio .eq-term-d { max-width: 240px; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <section class="eq-card" aria-label="Lead equation">
+      <div class="eq-formula-scroll">
+        <div class="eq-formula">
+          <div class="eq-piece">
+            <div class="eq-term eq-is-lead">
+              <p class="eq-term-k">Lead</p>
+              <p class="eq-term-d">U.S. lead, in months</p>
+            </div>
+          </div>
+          <div class="eq-piece">
+            <p class="eq-op">=</p>
+            <div class="eq-term eq-is-share">
+              <p class="eq-term-k">(1 − S)</p>
+              <p class="eq-term-d">share not recaptured by distillation</p>
+            </div>
+          </div>
+          <div class="eq-piece">
+            <p class="eq-op">×</p>
+            <div class="eq-term eq-is-months">
+              <p class="eq-term-k">10.8 months</p>
+              <p class="eq-term-d">per 10x of compute</p>
+            </div>
+          </div>
+          <div class="eq-piece">
+            <p class="eq-op">×</p>
+            <div class="eq-term eq-is-ratio">
+              <p class="eq-term-k">log₁₀(compute ratio)</p>
+              <p class="eq-term-d">U.S. vs. China training compute</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="eq-rule"></div>
+      <div class="eq-examples">
+        <div class="eq-ex">
+          <p class="eq-ex-k">Compute alone (S = 0)</p>
+          <p class="eq-ex-row"><span class="eq-ex-e">10.8 × log₁₀(16)</span><span class="eq-ex-v">≈ 13 months</span></p>
+        </div>
+        <div class="eq-ex eq-is-on">
+          <p class="eq-ex-k">With distillation (S ≈ 0.5)</p>
+          <p class="eq-ex-row"><span class="eq-ex-e">0.5 × 13</span><span class="eq-ex-v">≈ 6.5 months</span></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

@@ -10,7 +10,7 @@ npx --yes esbuild src/research/leaderboard.css --minify --outfile=prod/leaderboa
 cp src/legal/cookie.html dist/cookie.html && \
 cp src/_headers dist/_headers && \
 mkdir -p dist/benchmarks && \
-rsync -a --delete --exclude /cortex-retrieval-bench --exclude /agents src/benchmarks/ dist/benchmarks/ && \
+rsync -a --delete --exclude .DS_Store --exclude /cortex-retrieval-bench --exclude /agents src/benchmarks/ dist/benchmarks/ && \
 mkdir -p dist/benchmarks/legal && \
 npx --yes esbuild src/benchmarks/legal/embeds.min.css --minify --outfile=dist/benchmarks/legal/embeds.min.css && \
 rm -rf dist/robotics && \
